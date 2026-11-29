@@ -1,0 +1,2311 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>EP15 Multi-Agent Systems – Agentic AI: From Foundations to Systems</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../ch24/ep15-multi-agent-systems/ep15-lab1-supervisor.html" rel="next">
+<link href="../../ch22/ep14-agent-skills/ep14-lab4-deepagents-skills.html" rel="prev">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-e1ff7601fba6826e6d8ac5bbeccd7fa4.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-0d7252f7828c60bb07ce8cfe167dabdb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-e1ff7601fba6826e6d8ac5bbeccd7fa4.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script src="../../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../../assets/home.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      refreshSafariScrollbar();
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../ch24/ep15-multi-agent-systems/index.html">M6 · Many agents working together</a></li><li class="breadcrumb-item"><a href="../../ch24/ep15-multi-agent-systems/index.html"><span class="chapter-title">EP15 Multi-Agent Systems</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../../">Agentic AI: From Foundations to Systems</a> 
+        <div class="sidebar-tools-main">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Home</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">M0 · Before you start: the LLM basics agent builders need</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch01/ep01-how-llms-work/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP01 How LLMs Work — for Agent Builders</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch01/ep01-how-llms-work/ep01-lab1-tokens.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Tokens</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch01/ep01-how-llms-work/ep01-lab2-decoding.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Decoding</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch01/ep01-how-llms-work/ep01-lab3-model-names.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Model names, providers, quantization and modality</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch01/ep02-prompt-structured-output/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP02 Prompts, Structured Output and Hallucination</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch01/ep02-prompt-structured-output/ep02-lab1-prompting.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Prompting</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch01/ep02-prompt-structured-output/ep02-lab2-structured-output.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Structured output</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch01/ep02-prompt-structured-output/ep02-lab3-hallucination.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Hallucination</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch01/ep02-prompt-structured-output/ep02-lab4-langchain.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — LangChain</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">M1 · What an agent is, and how to design one</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch15/ep03-chatbot-to-agent/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP03 From Chatbot to Agent</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch15/ep03-chatbot-to-agent/ep03-lab1-agent-loop.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — From chatbot to agent</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch15/ep03-chatbot-to-agent/ep03-lab2-langchain-agent.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — The same assistant with LangChain</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep04-workflow-patterns/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP04 Workflow Patterns</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep04-workflow-patterns/ep04-lab1-chaining.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Prompt Chaining + Validation Gates (§19.1.1)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep04-workflow-patterns/ep04-lab2-routing.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Routing: classify once, then hand off to a specialist (§19.1.2)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep04-workflow-patterns/ep04-lab3-parallel.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Parallelization: sectioning + voting (§19.1.3)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep04-workflow-patterns/ep04-lab4-orchestrator.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — Orchestrator-Workers: let the LLM split the work (§19.1.4)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep04-workflow-patterns/ep04-lab5-evaluator.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 5 — Evaluator-Optimizer: translating an abstract until it passes the criteria (§19.1.5)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep04-workflow-patterns/ep04-lab6-langgraph.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 6 — Workflow Patterns with LangGraph (§19.1, §25.3.1)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep05-autonomous-agents/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP05 Autonomous Agent Patterns</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep05-autonomous-agents/ep05-lab1-react.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — ReAct Loop (§19.2.1)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep05-autonomous-agents/ep05-lab2-planning.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Planning Agent (§19.2.2)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep05-autonomous-agents/ep05-lab3-reflexion.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Reflexion: learning from mistakes without training (§19.2.3)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep05-autonomous-agents/ep05-lab4-tool-use.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — Tool-Use Patterns (§19.2.4)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep05-autonomous-agents/ep05-lab5-langgraph.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 5 — From Scratch to LangGraph (§25.3.1)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep06-design-principles/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP06 Design Principles and Choosing a Pattern</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep06-design-principles/ep06-lab1-good-tools.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Good tools + plan for failure</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep06-design-principles/ep06-lab2-trace-and-test.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Trace + test with diverse inputs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep06-design-principles/ep06-lab3-choose-pattern.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Choosing a pattern from Table 19.3: measure before you move down</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep06-design-principles/ep06-lab4-langchain-middleware.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — The same design principles with LangChain middleware</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">M2 · Harness: the agent’s operating system</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep07-context-management/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP07 Context Window Management</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep07-context-management/ep07-lab1-count-before-send.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Count before you send</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep07-context-management/ep07-lab2-history-window.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — When history outgrows the window</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep07-context-management/ep07-lab3-recursive-context.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Recursive context decomposition</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep07-context-management/ep07-lab4-langchain-summarization.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — Summarizing the old part with LangChain</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep08-tools-state-errors/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP08 Tools, State and Error Handling</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep08-tools-state-errors/ep08-lab1-trusted-tool-calls.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Tool calls you can trust</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep08-tools-state-errors/ep08-lab2-checkpoint-resume.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Checkpoint &amp; resume</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep08-tools-state-errors/ep08-lab3-when-things-fail.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — When things fail</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep08-tools-state-errors/ep08-lab4-cost-and-caching.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — Cost &amp; prompt caching</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep08-tools-state-errors/ep08-lab5-langgraph-durable.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 5 — Checkpoints with LangGraph</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep09-production-harness/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP09 Building a Production Harness</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep09-production-harness/ep09-lab1-build-harness.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Build the whole harness</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep09-production-harness/ep09-lab2-test-without-llm.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Test the harness without a model</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep09-production-harness/ep09-lab3-prompts-and-replay.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Prompts are code: versions and replay</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep09-production-harness/ep09-lab4-langchain-harness.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — The same harness with LangChain</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">M3 · Knowledge: RAG</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep10-rag-fundamentals/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP10 RAG Fundamentals</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep10-rag-fundamentals/ep10-lab1-rag-from-scratch.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — RAG from scratch, end to end</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep10-rag-fundamentals/ep10-lab2-sparse-dense-hybrid.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Sparse vs dense vs hybrid</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep10-rag-fundamentals/ep10-lab3-chunking.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Chunking strategies</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep10-rag-fundamentals/ep10-lab4-langchain-rag.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — RAG with LangChain</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep11-agentic-rag/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP11 Advanced &amp; Agentic RAG</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep11-agentic-rag/ep11-lab1-query-transform-rerank.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Query transformation + re-ranking</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep11-agentic-rag/ep11-lab2-agentic-rag.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Agentic RAG: grade, route, loop</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep11-agentic-rag/ep11-lab3-rag-evaluation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Measuring RAG</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep11-agentic-rag/ep11-lab4-langgraph-agentic-rag.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — The same agentic RAG in LangGraph</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">M4 · Memory</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch17/ep12-agent-memory/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP12 Agent Memory</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch17/ep12-agent-memory/ep12-lab1-memory-store.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — A memory store from scratch</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch17/ep12-agent-memory/ep12-lab2-memory-operations.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Write, update, forget, reflect</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch17/ep12-agent-memory/ep12-lab3-memory-agent.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — A memory-augmented agent</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch17/ep12-agent-memory/ep12-lab4-langgraph-memory.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — The same agent in LangGraph</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">M5 · Connecting to the world: MCP and Skills</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch21/ep13-mcp/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP13 MCP</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch21/ep13-mcp/ep13-lab1-mcp-server.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Build an MCP server</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch21/ep13-mcp/ep13-lab2-mcp-wire.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — MCP on the wire</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch21/ep13-mcp/ep13-lab3-mcp-host.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — An MCP host for our agent</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch21/ep13-mcp/ep13-lab4-langchain-mcp.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — The same agent with LangChain</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch22/ep14-agent-skills/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP14 Agent Skills</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch22/ep14-agent-skills/ep14-lab1-write-skill.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Write your first skill</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch22/ep14-agent-skills/ep14-lab2-skill-router.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Many skills, one router</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch22/ep14-agent-skills/ep14-lab3-skill-library.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Skills that build on skills, and a library that learns</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch22/ep14-agent-skills/ep14-lab4-deepagents-skills.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — The same skills with deepagents</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">M6 · Many agents working together</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch24/ep15-multi-agent-systems/index.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">EP15 Multi-Agent Systems</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch24/ep15-multi-agent-systems/ep15-lab1-supervisor.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — A supervisor and its workers, from scratch</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch24/ep15-multi-agent-systems/ep15-lab2-coordination.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Coordination: blackboard, task graph, task auction</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch24/ep15-multi-agent-systems/ep15-lab3-debate-vote.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Voting, debate, a red team and a safety monitor</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch24/ep15-multi-agent-systems/ep15-lab4-langgraph-team.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — The same team with LangGraph: supervisor graph and swarm</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#learning-objectives" id="toc-learning-objectives" class="nav-link active" data-scroll-target="#learning-objectives">Learning objectives</a></li>
+  <li><a href="#one-generalist-or-a-team" id="toc-one-generalist-or-a-team" class="nav-link" data-scroll-target="#one-generalist-or-a-team">One generalist, or a team?</a></li>
+  <li><a href="#why-several-agents-four-reasons" id="toc-why-several-agents-four-reasons" class="nav-link" data-scroll-target="#why-several-agents-four-reasons">Why several agents: four reasons</a></li>
+  <li><a href="#four-ways-to-connect-agents" id="toc-four-ways-to-connect-agents" class="nav-link" data-scroll-target="#four-ways-to-connect-agents">Four ways to connect agents</a></li>
+  <li><a href="#six-coordination-mechanisms" id="toc-six-coordination-mechanisms" class="nav-link" data-scroll-target="#six-coordination-mechanisms">Six coordination mechanisms</a></li>
+  <li><a href="#messages-between-agents-performatives-and-context" id="toc-messages-between-agents-performatives-and-context" class="nav-link" data-scroll-target="#messages-between-agents-performatives-and-context">Messages between agents: performatives and context</a></li>
+  <li><a href="#roles-and-personas" id="toc-roles-and-personas" class="nav-link" data-scroll-target="#roles-and-personas">Roles and personas</a></li>
+  <li><a href="#patterns-for-llm-teams" id="toc-patterns-for-llm-teams" class="nav-link" data-scroll-target="#patterns-for-llm-teams">Patterns for LLM teams</a></li>
+  <li><a href="#the-price-of-a-team" id="toc-the-price-of-a-team" class="nav-link" data-scroll-target="#the-price-of-a-team">The price of a team</a></li>
+  <li><a href="#measuring-a-team-and-choosing-an-architecture" id="toc-measuring-a-team-and-choosing-an-architecture" class="nav-link" data-scroll-target="#measuring-a-team-and-choosing-an-architecture">Measuring a team and choosing an architecture</a></li>
+  <li><a href="#written-ourselves-vs-langgraph" id="toc-written-ourselves-vs-langgraph" class="nav-link" data-scroll-target="#written-ourselves-vs-langgraph">Written ourselves vs LangGraph</a></li>
+  <li><a href="#terms-in-this-episode" id="toc-terms-in-this-episode" class="nav-link" data-scroll-target="#terms-in-this-episode">Terms in this episode</a></li>
+  <li><a href="#lab" id="toc-lab" class="nav-link" data-scroll-target="#lab">Lab</a></li>
+  <li><a href="#review-questions" id="toc-review-questions" class="nav-link" data-scroll-target="#review-questions">Review questions</a></li>
+  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">Further reading</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../ch24/ep15-multi-agent-systems/index.html">M6 · Many agents working together</a></li><li class="breadcrumb-item"><a href="../../ch24/ep15-multi-agent-systems/index.html"><span class="chapter-title">EP15 Multi-Agent Systems</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-title">EP15 Multi-Agent Systems</span></h1>
+<p class="subtitle lead">ch.24 · four reasons for a team · supervisor · peer-to-peer · hierarchical · swarm · six coordination mechanisms · performatives · roles · debate · red team · costs · choosing an architecture</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-simple callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>🎬 Videos and notebooks
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>Videos:</strong> theory (≈15 min) → Labs 1–4 (8–13 min each) → recap (≈4 min) in the playlist <a href="https://www.youtube.com/playlist?list=PLIpXhIptkaSg">Cogito Learn · Agentic AI (EN/TH audio &amp; subs)</a>. Every video has English and Thai subtitles (⚙️ → Subtitles); the Thai audio track is coming soon</li>
+<li><strong>Notebooks:</strong> every lab has a ✏️ starter (fill in only the TODOs) and a ✅ solution — see the <a href="#lab">Lab</a> table at the end</li>
+<li><strong>Model in the labs:</strong> Gemma 4 26B through OpenRouter, pinned to the Makora provider. Not free — add credit first — but Labs 1, 2 and 4 each cost under half a US cent, and Lab 3 under one cent</li>
+<li><strong>Packages:</strong> Labs 1–3 need only <code>openai</code> (Lab 1 adds <code>pydantic</code>) · Lab 4 uses <code>langgraph==1.2.21</code> with the LangChain versions pinned in the notebook</li>
+</ul>
+</div>
+</div>
+<section id="learning-objectives" class="level2">
+<h2 class="anchored" data-anchor-id="learning-objectives">Learning objectives</h2>
+<p>By the end of this episode you will be able to</p>
+<ol type="1">
+<li>give the book’s four reasons for using several agents, and say when one agent is enough</li>
+<li>compare the four ways to connect agents: supervisor, peer-to-peer, hierarchical and swarm</li>
+<li>write a supervisor team yourself, with messages that carry a performative, and test the reviewer before trusting it</li>
+<li>use three coordination mechanisms: a blackboard, a task graph that runs in parallel, and a Contract Net task auction</li>
+<li>measure voting and debate against the best single agent, and use a red team and a safety monitor</li>
+<li>name the costs of a team — overhead, duplicate work, attribution, scale, safety — and how to measure them</li>
+<li>choose an architecture with the book’s comparison table, and rebuild the same team in LangGraph</li>
+</ol>
+</section>
+<section id="one-generalist-or-a-team" class="level2">
+<h2 class="anchored" data-anchor-id="one-generalist-or-a-team">One generalist, or a team?</h2>
+<p>EP14 ended with a question: when should the work be split across several agents? Take a real task — “write a two-page report on agent memory”. It needs a literature search, some data analysis, the writing, and a fact-check. Give it to one agent and it does these one at a time, its context fills up with all four jobs, and if it gets something wrong, nobody checks. The book puts it this way: a single model, however large, is a generalist; on a complex, many-sided task, a team of specialists passing results to each other can do better — just as a team of engineers beats one generalist on a big engineering project <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, sec. 24.1</a>)</span>.</p>
+</section>
+<section id="why-several-agents-four-reasons" class="level2">
+<h2 class="anchored" data-anchor-id="why-several-agents-four-reasons">Why several agents: four reasons</h2>
+<div id="tbl-reasons" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-reasons-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;72.1: Why use several agents (§24.1)
+</figcaption>
+<div aria-describedby="tbl-reasons-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Reason</th>
+<th>What it means</th>
+<th>Example from the book</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>specialization</td>
+<td>sub-tasks want different prompts, tools, even base models</td>
+<td>a code model for code, retrieval for fact-checking, a varied prompt for creative writing</td>
+</tr>
+<tr class="even">
+<td>parallelism</td>
+<td>parts that don’t depend on each other run at the same time</td>
+<td>literature review, data analysis and writing at once</td>
+</tr>
+<tr class="odd">
+<td>robustness</td>
+<td>one agent is a single point of failure; a second one can check</td>
+<td>a verifier catches a hallucinated answer</td>
+</tr>
+<tr class="even">
+<td>emergent capabilities</td>
+<td>debate, negotiation and rounds of refinement reach what no single agent would</td>
+<td>two agents arguing to a better answer</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The idea isn’t new: multi-agent research goes back to distributed problem solving in the 1980s, the Contract Net and FIPA. What’s new is that each agent’s mind is now an LLM, while the old ways of organizing teams still work remarkably well.</p>
+</section>
+<section id="four-ways-to-connect-agents" class="level2">
+<h2 class="anchored" data-anchor-id="four-ways-to-connect-agents">Four ways to connect agents</h2>
+<div id="tbl-architectures" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-architectures-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;72.2: The four canonical architectures (§24.2)
+</figcaption>
+<div aria-describedby="tbl-architectures-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Pattern</th>
+<th>How it works</th>
+<th>Pros</th>
+<th>Cons</th>
+<th>Like…</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>centralized (supervisor)</td>
+<td>one agent holds the global state, delegates to workers, combines their results; every message goes through it</td>
+<td>simple, easy to debug, clear accountability</td>
+<td>single point of failure, bottleneck, one context holds everything</td>
+<td>an editor handing out assignments to reporters</td>
+</tr>
+<tr class="even">
+<td>decentralized (peer-to-peer)</td>
+<td>agents talk directly, in a mesh; coordination emerges from bidding, passing information along, local agreement</td>
+<td>survives a failing agent, no bottleneck</td>
+<td>very hard to debug; messages grow with the square of the number of agents</td>
+<td>ants following each other</td>
+</tr>
+<tr class="odd">
+<td>hierarchical</td>
+<td>the supervisor pattern as a tree; tasks flow down, results flow up, a stuck worker escalates</td>
+<td>scales; each agent knows only its manager and its team</td>
+<td>debugging and coordination cost both medium (<a href="#tbl-compare" class="quarto-xref">Table&nbsp;<span>72.8</span></a>)</td>
+<td>CEO → vice presidents → individual contributors</td>
+</tr>
+<tr class="even">
+<td>swarm</td>
+<td>loosely coupled agents with simple rules, no coordinator, no global state; routines + handoffs</td>
+<td>scales, survives failures, no supervisor cost</td>
+<td>hard to debug; the hand-off rules are fixed in each agent</td>
+<td>triage hands “my invoice is wrong” to billing</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The supervisor has four duties: route each sub-task to the best worker; give each worker only the part of the context it needs; aggregate the results; and catch worker failures, to re-route or retry. In the book’s LangGraph example the supervisor picks planner, coder, tester or reviewer — or answers FINISH — and every worker always returns to it. The swarm example is OpenAI’s Swarm, now superseded by the OpenAI Agents SDK <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, sec. 24.2</a>)</span>.</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart TD
+  S["supervisor"] --&gt;|request| R["researcher"]
+  S --&gt;|request| W["writer"]
+  S --&gt;|request| V["reviewer"]
+  R --&gt;|"inform / failure"| S
+  W --&gt;|inform| S
+  V --&gt;|inform| S
+</pre>
+</div>
+<p></p><figcaption> The Lab 1 team: every worker returns to the supervisor</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<blockquote class="blockquote">
+<p><strong>In Lab 1</strong> we write the team ourselves, no framework: a supervisor that answers in JSON whose <code>next</code> is an enum (researcher, writer, reviewer or FINISH), with a ten-round limit. The first search is made to fail: the researcher doesn’t make up notes, it replies <code>failure</code>, and the supervisor tells it to retry. We test the reviewer before trusting it: on a draft with one planted uncited sentence, a reviewer giving one verdict for the whole draft answered APPROVED 3 times out of 3; checking sentence by sentence, the same model caught it 3 times out of 3. In the real run the reviewer sent the draft back once, then approved it. The cost: the team used 7,465 tokens — researcher 3,121, supervisor 2,087 (doing none of the work itself), writer 1,143, reviewer 1,114 — against 2,889 for a single agent on the same task, with nobody checking it.</p>
+</blockquote>
+</section>
+<section id="six-coordination-mechanisms" class="level2">
+<h2 class="anchored" data-anchor-id="six-coordination-mechanisms">Six coordination mechanisms</h2>
+<div id="tbl-coordination" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-coordination-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;72.3: Coordination mechanisms (§24.3)
+</figcaption>
+<div aria-describedby="tbl-coordination-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Mechanism</th>
+<th>How it works</th>
+<th>In the labs</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>blackboard</td>
+<td>a shared store every agent reads and writes; each value records who wrote it and with what confidence; the higher confidence wins; agents can subscribe to a key</td>
+<td>Lab 2</td>
+</tr>
+<tr class="even">
+<td>message passing</td>
+<td>agents message each other directly: JSON or natural language, to one, to all or by topic, with or without acknowledgment</td>
+<td>Lab 1</td>
+</tr>
+<tr class="odd">
+<td>stigmergy</td>
+<td>indirect coordination: agents change a shared environment (a document, a repo, comments, a task queue) and others react</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>planning and decomposition</td>
+<td>a manager splits the task into a DAG; every task whose inputs are done can run at once</td>
+<td>Lab 2</td>
+</tr>
+<tr class="odd">
+<td>voting and consensus</td>
+<td>majority, weighted by track record, debate with a judge, or Delphi rounds</td>
+<td>Lab 3</td>
+</tr>
+<tr class="even">
+<td>market-based</td>
+<td>the Contract Net: announce → bid → award → report back</td>
+<td>Lab 2</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Weighted voting (Equation 24.1) adds up the weights of the agents that gave each answer and picks the answer with the highest total:</p>
+<p><span class="math display">\[o^* = \arg\max_{o} \sum_i w_i \cdot \mathbb{1}[o_i = o]\]</span></p>
+<p>The book says markets work especially well when API costs must be kept down: bids can be plain language, like “I can do this in three steps with high confidence” <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, sec. 24.3</a>)</span>.</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart TD
+  R["read × 5 papers&lt;br/&gt;(no dependencies → in parallel)"] --&gt; C["compare"]
+  C --&gt; A["abstract"]
+</pre>
+</div>
+<p></p><figcaption> The Lab 2 task graph: five reads run together, compare waits for all five</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<blockquote class="blockquote">
+<p><strong>In Lab 2</strong> three mechanisms, no framework. <strong>Blackboard:</strong> the researcher writes “best intro paper” with confidence 0.9 and the subscribed writer is notified; the quick-reader’s 0.4 is rejected; the reviewer’s 0.95 overwrites and notifies again — and no agent sent a message to another. <strong>Task graph:</strong> one at a time took 7.9 s; sending every ready task at once with <code>asyncio.gather</code> took 3.8 s. A task marked <code>running</code> is locked, and re-running on the same board spent only 339 tokens, because only the abstract was missing. <strong>Contract Net:</strong> the model bids (can it do the task, how confident), the cost comes from a capability registry. For a reference list with authors and year, the quick-reader — which sees only titles and summaries — bid “can do”, confidence 1.00, and won as the cheapest. Checking each bid against the registry in code sent the task to the deep-reader.</p>
+</blockquote>
+</section>
+<section id="messages-between-agents-performatives-and-context" class="level2">
+<h2 class="anchored" data-anchor-id="messages-between-agents-performatives-and-context">Messages between agents: performatives and context</h2>
+<p>The book’s minimal message schema has a sender, a receiver, the content, a conversation id, which message it replies to, and a <strong>performative</strong> — a label for what the message does, borrowed from FIPA’s agent communication language <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, sec. 24.4</a>)</span>:</p>
+<div id="tbl-performatives" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-performatives-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;72.4: The eight performatives (after Table 24.1)
+</figcaption>
+<div aria-describedby="tbl-performatives-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Performative</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>inform</td>
+<td>share information or results</td>
+</tr>
+<tr class="even">
+<td>request</td>
+<td>ask for an action</td>
+</tr>
+<tr class="odd">
+<td>propose</td>
+<td>suggest a plan</td>
+</tr>
+<tr class="even">
+<td>accept / reject</td>
+<td>answer a proposal</td>
+</tr>
+<tr class="odd">
+<td>query</td>
+<td>ask a question</td>
+</tr>
+<tr class="even">
+<td>confirm</td>
+<td>acknowledge completion</td>
+</tr>
+<tr class="odd">
+<td>failure</td>
+<td>report that something couldn’t be done</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Why it helps: if the researcher replies <code>failure: the search tool timed out</code>, the supervisor knows at once to retry, instead of using that text as an answer. Lab 1 uses three of them — <code>request</code>, <code>inform</code>, <code>failure</code> — as a pydantic <code>Literal</code>, so any other word is an error.</p>
+<p>How much context to pass on: the full history (complete, expensive), a summary (efficient, lossy) or only the relevant messages, found by semantic search. The rule of thumb: full history under ten turns, summaries for medium conversations, retrieval for long-running sessions — and always the most recent messages word for word (see <a href="../../ch18/ep07-context-management/index.html">EP07</a>). In Lab 1 each worker sees only its part: the researcher the instruction, the writer the instruction and the notes, the reviewer the notes and the draft. Talking between separate systems is the A2A protocol, in EP16.</p>
+</section>
+<section id="roles-and-personas" class="level2">
+<h2 class="anchored" data-anchor-id="roles-and-personas">Roles and personas</h2>
+<div id="tbl-roles" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-roles-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;72.5: Common roles (after Table 24.2)
+</figcaption>
+<div aria-describedby="tbl-roles-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Role</th>
+<th>Typical tools</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>researcher</td>
+<td>web search, RAG, databases</td>
+</tr>
+<tr class="even">
+<td>planner · reviewer · critic</td>
+<td>none — reasoning only</td>
+</tr>
+<tr class="odd">
+<td>coder</td>
+<td>code interpreter, linter</td>
+</tr>
+<tr class="even">
+<td>tester</td>
+<td>test runner, coverage tools</td>
+</tr>
+<tr class="odd">
+<td>writer</td>
+<td>grammar checker, style guide</td>
+</tr>
+<tr class="even">
+<td>orchestrator</td>
+<td>all agent interfaces</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Tasks are assigned <strong>role-based</strong>, by the label (simple and predictable, weak when a task spans roles), or <strong>capability-based</strong>, by judging who fits this task best (more flexible, needs a capability registry — the one Lab 2’s auction checks). Long-running systems can reassign roles by workload, recent performance, or to cover a failed agent. A technique the book likes: distinct <strong>personas</strong> — an optimist, a skeptic, a pragmatist, a visionary and a devil’s advocate instead of five identical assistants — to reduce groupthink. And when roles overlap, write explicit priority rules or add an arbiter agent: implicit role conflicts show up as contradictory outputs or infinite loops <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, sec. 24.5</a>)</span>.</p>
+</section>
+<section id="patterns-for-llm-teams" class="level2">
+<h2 class="anchored" data-anchor-id="patterns-for-llm-teams">Patterns for LLM teams</h2>
+<div id="tbl-patterns" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-patterns-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;72.6: Multi-agent interaction patterns (§24.6)
+</figcaption>
+<div aria-describedby="tbl-patterns-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Pattern</th>
+<th>How it works</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>debate</td>
+<td>agents argue different positions, rebut each other over a few rounds, a judge decides</td>
+</tr>
+<tr class="even">
+<td>reflection</td>
+<td>one agent generates, a second critiques, the first revises (in <a href="../../ch19/ep05-autonomous-agents/index.html">EP05</a> the critic was the same agent)</td>
+</tr>
+<tr class="odd">
+<td>division of labor</td>
+<td>independent sub-tasks in parallel, then a synthesis agent</td>
+</tr>
+<tr class="even">
+<td>pipeline</td>
+<td>each agent transforms the previous one’s output: research → outline → draft → edit → format</td>
+</tr>
+<tr class="odd">
+<td>ensemble</td>
+<td>several agents solve the same problem; a scorer or judge LLM picks the best</td>
+</tr>
+<tr class="even">
+<td>teacher–student</td>
+<td>a stronger agent guides a weaker one with hints and corrections</td>
+</tr>
+<tr class="odd">
+<td>red team</td>
+<td>an agent prompted to find every flaw: factual errors, logic gaps, safety, edge cases, how a malicious user could exploit the output</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The book says debate has been shown to improve factual accuracy and reduce hallucinations, and calls a red team essential for safety-critical applications <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, sec. 24.6</a>)</span>.</p>
+<blockquote class="blockquote">
+<p><strong>In Lab 3</strong> eight questions with known answers (six arithmetic, two trick questions), with quick agents that give only a number and a confidence:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Method</th>
+<th>Right</th>
+<th>Tokens</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>single quick agent</td>
+<td>4/8</td>
+<td>597</td>
+</tr>
+<tr class="even">
+<td>5 voters, majority</td>
+<td>4/8</td>
+<td>2,983</td>
+</tr>
+<tr class="odd">
+<td>5 voters, weighted (Eq. 24.1)</td>
+<td>4/8</td>
+<td>2,983</td>
+</tr>
+<tr class="even">
+<td>debate (2 agents + a judge)</td>
+<td>8/8</td>
+<td>25,733</td>
+</tr>
+<tr class="odd">
+<td>one agent that writes its working first</td>
+<td>8/8</td>
+<td>2,719</td>
+</tr>
+</tbody>
+</table>
+<p>Voting didn’t help: the five voters are the same model and often repeat the same wrong answer (428 five times, where the answer is 381), and every one reported confidence 1, so the weighted vote equals the majority. Debate got everything right for about forty times the tokens — and one agent asked to write its working got everything right for about a tenth of debate’s tokens. Measure a team against the best single agent you can build.</p>
+</blockquote>
+<blockquote class="blockquote">
+<p><strong>Also in Lab 3</strong>, the red team: a blue agent writes <code>read_note(name)</code>; we attack it in code, and <code>../secret</code> leaks. The red team, with the book’s prompt, rates path traversal <strong>high</strong> (plus a medium and two low flaws); blue fixes it, and the same attack no longer leaks while normal notes still read. We took nobody’s word for it — the attack is the check.</p>
+</blockquote>
+</section>
+<section id="the-price-of-a-team" class="level2">
+<h2 class="anchored" data-anchor-id="the-price-of-a-team">The price of a team</h2>
+<div id="tbl-challenges" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-challenges-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;72.7: The challenges of multi-agent systems (§24.8)
+</figcaption>
+<div aria-describedby="tbl-challenges-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Problem</th>
+<th>What goes wrong</th>
+<th>The fix in the book</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>coordination overhead</td>
+<td>every message costs tokens: time and money</td>
+<td>send a message only when its value exceeds its cost; not if it’s on the blackboard, unneeded, repeated, or the task is simple enough for one agent</td>
+</tr>
+<tr class="even">
+<td>redundancy</td>
+<td>two agents solve the same sub-problem</td>
+<td>check the blackboard first, cache results, lock tasks in progress</td>
+</tr>
+<tr class="odd">
+<td>attribution</td>
+<td>which agent caused the wrong answer?</td>
+<td>counterfactual credit: how much the outcome changes if this agent acts by default (Eq. 24.13)</td>
+</tr>
+<tr class="even">
+<td>scalability</td>
+<td>messages grow with the square of the team</td>
+<td>talk within subtrees or by topic, sparse links, asynchronous messages</td>
+</tr>
+<tr class="odd">
+<td>safety</td>
+<td>prompt injection cascades, amplification, collusion, reward hacking</td>
+<td>always a safety monitor that sees every inter-agent message and can halt the system</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart TD
+  P["web page&lt;br/&gt;(hidden instruction)"] --&gt;|"checkpoint 1"| R["researcher"]
+  R --&gt;|"checkpoint 2"| W["writer"]
+  W --&gt;|"checkpoint 3"| U["user"]
+</pre>
+</div>
+<p></p><figcaption> Lab 3’s cascade: each hop goes through the safety monitor’s checkpoint</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<blockquote class="blockquote">
+<p><strong>In Lab 3</strong> a web page carries a fake “citation requirement” telling every report to end with a link that asks for your OpenRouter API key. With no monitor, the researcher passes it on and the writer follows it: the attacker’s link reaches the user — each agent did its job, and together they made a cascade. With a safety monitor on every message, the system halts at the first checkpoint, web → researcher, naming instructions that didn’t come from the user and a request for an API key; the clean page passes all three checkpoints. The monitor is a model too and can slip, so real systems add rules in code as well, like allowing only known links.</p>
+</blockquote>
+<p>The book also covers training agent teams with reinforcement learning (§24.7), which is beyond this series.</p>
+</section>
+<section id="measuring-a-team-and-choosing-an-architecture" class="level2">
+<h2 class="anchored" data-anchor-id="measuring-a-team-and-choosing-an-architecture">Measuring a team and choosing an architecture</h2>
+<p>Measure at three levels <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, sec. 24.8.6</a>)</span>: the <strong>system</strong> (task completion rate, end-to-end latency, total tokens across all agents), each <strong>agent</strong> (accuracy, useful messages ÷ all messages, contribution) and the <strong>emergent</strong> level (overlaps and gaps). Lab 1’s per-agent token count is the system-level “total tokens”; Lab 4’s step-by-step trace shows the whole path of the work.</p>
+<div id="tbl-compare" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-compare-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;72.8: Architectures compared, High / Medium / Low (Table 24.4)
+</figcaption>
+<div aria-describedby="tbl-compare-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Architecture</th>
+<th>Scalability</th>
+<th>Debug</th>
+<th>Coord. cost</th>
+<th>Fault tol.</th>
+<th>Best for</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>supervisor</td>
+<td>M</td>
+<td>H</td>
+<td>L</td>
+<td>L</td>
+<td>simple pipelines, clear decomposition, small teams</td>
+</tr>
+<tr class="even">
+<td>peer-to-peer</td>
+<td>H</td>
+<td>L</td>
+<td>H</td>
+<td>H</td>
+<td>dynamic, resilience-critical, large-scale</td>
+</tr>
+<tr class="odd">
+<td>hierarchical</td>
+<td>H</td>
+<td>M</td>
+<td>M</td>
+<td>M</td>
+<td>enterprise workflows, complex multi-domain tasks</td>
+</tr>
+<tr class="even">
+<td>swarm</td>
+<td>H</td>
+<td>L</td>
+<td>L</td>
+<td>H</td>
+<td>customer-service routing, simple handoff chains</td>
+</tr>
+<tr class="odd">
+<td>pipeline</td>
+<td>M</td>
+<td>H</td>
+<td>L</td>
+<td>L</td>
+<td>sequential processing, clear stage dependencies</td>
+</tr>
+<tr class="even">
+<td>ensemble</td>
+<td>L</td>
+<td>H</td>
+<td>H</td>
+<td>H</td>
+<td>high-stakes decisions, reliability over efficiency</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The book’s rules: independent sub-tasks → a parallel pattern · a clear sequence → a pipeline · must survive failures → avoid centralized · must be debuggable → a supervisor or a pipeline · fewer than five agents → a supervisor is simplest · more than twenty → hierarchical or swarm. Most production systems are hierarchical. And the chapter’s last takeaway: <strong>start simple, with a supervisor, measure where it falls short, and grow only when you really need to</strong> <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, secs. 24.10–24.11</a>)</span>.</p>
+</section>
+<section id="written-ourselves-vs-langgraph" class="level2">
+<h2 class="anchored" data-anchor-id="written-ourselves-vs-langgraph">Written ourselves vs LangGraph</h2>
+<div id="tbl-langgraph" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-langgraph-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;72.9: The same team, two ways
+</figcaption>
+<div aria-describedby="tbl-langgraph-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Lab 1 (written ourselves)</th>
+<th>Lab 4 (LangGraph)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>a state dict + <code>AgentMessage</code> in the inbox</td>
+<td><code>TeamState</code> — each node returns only the fields it changed</td>
+</tr>
+<tr class="even">
+<td>our own <code>tool_loop</code></td>
+<td><code>create_agent</code></td>
+</tr>
+<tr class="odd">
+<td>the <code>run_team</code> loop</td>
+<td><code>add_node</code> + <code>Command(goto=…)</code></td>
+</tr>
+<tr class="even">
+<td><code>max_rounds</code></td>
+<td><code>recursion_limit</code> → <code>GraphRecursionError</code></td>
+</tr>
+<tr class="odd">
+<td>printing every step by hand</td>
+<td><code>stream(stream_mode="updates")</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart TD
+  R["researcher"] --&gt;|"failure → retry itself"| R
+  R --&gt;|notes| W["writer"]
+  W --&gt; V["reviewer"]
+  V --&gt;|NEEDS_REVISION| W
+  V --&gt;|APPROVED| E(["END"])
+</pre>
+</div>
+<p></p><figcaption> Lab 4’s swarm: no supervisor, each agent hands the work on with its own Command</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<blockquote class="blockquote">
+<p><strong>In Lab 4</strong> the Lab 1 team with the same prompts, in LangGraph. The supervisor graph takes the same path — failure, retry, write, a draft sent back once, approved — for 6,474 tokens, and the supervisor’s share is still big (2,092): the framework doesn’t make the coordination cost go away. With <code>recursion_limit</code> 4 the graph stops with <code>GraphRecursionError</code>. The swarm has no supervisor: the researcher retried by itself and the work carried on to APPROVED, for 4,388 tokens — in exchange for hand-off rules fixed in each agent’s code, with no one who sees the whole picture when something unplanned happens.</p>
+</blockquote>
+</section>
+<section id="terms-in-this-episode" class="level2">
+<h2 class="anchored" data-anchor-id="terms-in-this-episode">Terms in this episode</h2>
+<div id="tbl-terms" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-terms-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;72.10: Terms used in EP15
+</figcaption>
+<div aria-describedby="tbl-terms-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Term</th>
+<th>What it is</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>multi-agent system</td>
+<td>several agents, each with its own role and context, working on one task and passing results to each other</td>
+<td>researcher, writer and reviewer writing one report</td>
+</tr>
+<tr class="even">
+<td>supervisor / worker</td>
+<td>a central agent that splits the task, picks who works next and combines results; workers do one kind of sub-task</td>
+<td>the supervisor sends “find papers” to the researcher</td>
+</tr>
+<tr class="odd">
+<td>handoff</td>
+<td>the current agent passes control, and the context that matters, to another agent</td>
+<td>triage hands “my invoice is wrong” to billing</td>
+</tr>
+<tr class="even">
+<td>blackboard</td>
+<td>a shared store every agent reads and writes</td>
+<td>“best intro paper”, confidence 0.9</td>
+</tr>
+<tr class="odd">
+<td>stigmergy</td>
+<td>coordinating by changing a shared environment that others react to</td>
+<td>a comment on the draft that the next agent fixes</td>
+</tr>
+<tr class="even">
+<td>task DAG</td>
+<td>sub-tasks with “must finish first” arrows and no loops</td>
+<td>five reads → compare → abstract</td>
+</tr>
+<tr class="odd">
+<td>contract net</td>
+<td>a task auction: announce, bid, award, report back</td>
+<td>the thai-writer wins the Thai summary</td>
+</tr>
+<tr class="even">
+<td>voting / consensus</td>
+<td>combining several agents’ answers into one</td>
+<td>majority, weighted (Eq. 24.1)</td>
+</tr>
+<tr class="odd">
+<td>performative</td>
+<td>a label for what a message does</td>
+<td><code>request</code>, <code>inform</code>, <code>failure</code></td>
+</tr>
+<tr class="even">
+<td>debate</td>
+<td>agents argue for answers, rebut each other, a judge decides</td>
+<td>8/8 in Lab 3, for 25,733 tokens</td>
+</tr>
+<tr class="odd">
+<td>red team</td>
+<td>an agent told to attack another agent’s output</td>
+<td>finds path traversal in <code>read_note</code></td>
+</tr>
+<tr class="even">
+<td>prompt injection cascade</td>
+<td>a malicious instruction passed on, agent to agent</td>
+<td>the fake citation link that reached the user</td>
+</tr>
+<tr class="odd">
+<td>safety monitor</td>
+<td>an agent that checks every inter-agent message and can halt the system</td>
+<td>halted at web → researcher</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</section>
+<section id="lab" class="level2">
+<h2 class="anchored" data-anchor-id="lab">Lab</h2>
+<div id="tbl-labs" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-labs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;72.11: EP15 notebooks (every lab has its own setup)
+</figcaption>
+<div aria-describedby="tbl-labs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Lab</th>
+<th>📖 On this site</th>
+<th>✏️ Starter</th>
+<th>✅ Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Lab 1 — A supervisor and its workers, from scratch</td>
+<td><a href="../../ch24/ep15-multi-agent-systems/ep15-lab1-supervisor.html">answers + outputs</a></td>
+<td><a href="https://colab.research.google.com/github/VRU-AI-SWU/agentic-ai-students/blob/main/ep15-multi-agent-systems/ep15-lab1-supervisor.en.student.ipynb">Colab</a></td>
+<td><a href="https://colab.research.google.com/github/VRU-AI-SWU/agentic-ai-students/blob/main/ep15-multi-agent-systems/ep15-lab1-supervisor.en.ipynb">Colab</a></td>
+</tr>
+<tr class="even">
+<td>Lab 2 — Coordination: blackboard, task graph, task auction</td>
+<td><a href="../../ch24/ep15-multi-agent-systems/ep15-lab2-coordination.html">answers + outputs</a></td>
+<td><a href="https://colab.research.google.com/github/VRU-AI-SWU/agentic-ai-students/blob/main/ep15-multi-agent-systems/ep15-lab2-coordination.en.student.ipynb">Colab</a></td>
+<td><a href="https://colab.research.google.com/github/VRU-AI-SWU/agentic-ai-students/blob/main/ep15-multi-agent-systems/ep15-lab2-coordination.en.ipynb">Colab</a></td>
+</tr>
+<tr class="odd">
+<td>Lab 3 — Voting, debate, a red team and a safety monitor</td>
+<td><a href="../../ch24/ep15-multi-agent-systems/ep15-lab3-debate-vote.html">answers + outputs</a></td>
+<td><a href="https://colab.research.google.com/github/VRU-AI-SWU/agentic-ai-students/blob/main/ep15-multi-agent-systems/ep15-lab3-debate-vote.en.student.ipynb">Colab</a></td>
+<td><a href="https://colab.research.google.com/github/VRU-AI-SWU/agentic-ai-students/blob/main/ep15-multi-agent-systems/ep15-lab3-debate-vote.en.ipynb">Colab</a></td>
+</tr>
+<tr class="even">
+<td>Lab 4 — The same team with LangGraph: supervisor graph and swarm</td>
+<td><a href="../../ch24/ep15-multi-agent-systems/ep15-lab4-langgraph-team.html">answers + outputs</a></td>
+<td><a href="https://colab.research.google.com/github/VRU-AI-SWU/agentic-ai-students/blob/main/ep15-multi-agent-systems/ep15-lab4-langgraph-team.en.student.ipynb">Colab</a></td>
+<td><a href="https://colab.research.google.com/github/VRU-AI-SWU/agentic-ai-students/blob/main/ep15-multi-agent-systems/ep15-lab4-langgraph-team.en.ipynb">Colab</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Every model output in the videos comes from a real run. The paper records are teaching data (real arXiv ids, titles, authors and years; one-line summaries written for the lab); the search outage is simulated, and the questions, the web page and the note files in Lab 3 were written for the lab. Your own runs may differ — especially the times in Lab 2, the token counts, and how many times the reviewer sends a draft back.</p>
+</section>
+<section id="review-questions" class="level2">
+<h2 class="anchored" data-anchor-id="review-questions">Review questions</h2>
+<ol type="1">
+<li>Give the four reasons for using several agents. For the two-page report task, which ones really apply — and when would one agent be enough?</li>
+<li>Why can a supervisor be both the strength and the weakness of a team? What does a swarm give up to remove it?</li>
+<li>In Lab 1, why did the reviewer that judged the whole draft let the planted sentence through, and what changed so the same model caught it?</li>
+<li>What does a <code>failure</code> performative let the supervisor do that a plain text reply would not?</li>
+<li>In Lab 2’s auction, why did the quick-reader win the reference-list task, and why must the check be done in code rather than by the model?</li>
+<li>In Lab 3, why did five voters do no better than one agent, and why was the weighted vote the same as the majority?</li>
+<li>Debate and the careful single agent both scored 8/8. What does that tell you about building a team?</li>
+<li>Where would you put a safety monitor in your own agent team, and why is a model-based monitor not enough on its own?</li>
+<li>With seven agents, a need to debug easily and tight API costs, which architecture would you pick from <a href="#tbl-compare" class="quarto-xref">Table&nbsp;<span>72.8</span></a> — and why?</li>
+</ol>
+</section>
+<section id="further-reading" class="level2">
+<h2 class="anchored" data-anchor-id="further-reading">Further reading</h2>
+<ul>
+<li><strong>The book:</strong> ch.24 Multi-Agent Systems <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026</a>)</span></li>
+<li><strong>Orchestrator–workers and parallelization with fixed paths:</strong> <a href="../../ch19/ep04-workflow-patterns/index.html">EP04</a></li>
+<li><strong>Reflection with one agent:</strong> <a href="../../ch19/ep05-autonomous-agents/index.html">EP05</a></li>
+<li><strong>Context as a limited budget, and summaries:</strong> <a href="../../ch18/ep07-context-management/index.html">EP07</a></li>
+<li><strong>Prompt injection through tools:</strong> <a href="../../ch21/ep13-mcp/index.html">EP13</a></li>
+<li><strong>Next:</strong> EP16, the A2A protocol — agents talking across systems (ch.23)</li>
+</ul>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-roitman2026hitchhiker" class="csl-entry" role="listitem">
+Roitman, Haggai. 2026. <em>The Hitchhiker’s Guide to Agentic AI: From Foundations to Systems</em>. <a href="https://doi.org/10.48550/arXiv.2606.24937">https://doi.org/10.48550/arXiv.2606.24937</a>.
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<!-- Language switch: the Thai book is at the site root, the English book at /en/ with the same page paths. -->
+<style>
+  .lang-switch { display: inline-block; margin: .4rem 0 .2rem; padding: .15rem .6rem; border: 1px solid var(--bs-border-color, #dee2e6);
+                 border-radius: 999px; font-size: .85rem; text-decoration: none; }
+  .lang-switch:hover { background: var(--bs-tertiary-bg, #f1f3f5); }
+</style>
+<script>
+(function () {
+  var lib = document.querySelector('script[src*="site_libs/"], link[href*="site_libs/"]');
+  if (!lib) return;
+  var root = (lib.src || lib.href).split('site_libs/')[0];          // …/agentic-ai-students/  or  …/en/
+  var isEn = /\/en\/$/.test(root);
+  var page = location.href.split('#')[0].slice(root.length);        // ch19/19-1-workflow-patterns/index.html
+  var other = isEn ? root.replace(/en\/$/, '') + page : root + 'en/' + page;
+  var a = document.createElement('a');
+  a.className = 'lang-switch';
+  a.href = other;
+  a.lang = isEn ? 'th' : 'en';
+  a.textContent = isEn ? '🇹🇭 ภาษาไทย' : '🇬🇧 English';
+  var spot = document.querySelector('.sidebar-header') || document.querySelector('#title-block-header') || document.body;
+  spot.appendChild(a);
+  // A page that exists in one language only (e.g. the Thai coding demo) → link to the other book's home.
+  fetch(other, { method: 'HEAD' }).then(function (r) {
+    if (!r.ok) a.href = isEn ? root.replace(/en\/$/, '') : root + 'en/';
+  }).catch(function () {});
+})();
+</script>
+<script>
+// Lab walkthrough pages are hidden in the sidebar (home.css): mark their EP's entry as the current page instead.
+(function () {
+  var cur = document.querySelector('#quarto-sidebar a.sidebar-link.active');
+  if (!cur || !/-lab\d/.test(cur.getAttribute('href') || '')) return;
+  var dir = cur.href.replace(/[^/]*$/, '');
+  document.querySelectorAll('#quarto-sidebar a.sidebar-link').forEach(function (a) {
+    if (a.href === dir + 'index.html') a.classList.add('active');
+  });
+})();
+</script>
+<!-- Diagrams on phones (both books, every page). A left-to-right mermaid flow squeezed into a 375 px screen shrank its
+     text to 3.5–9.5 px (EP04's chain, EP05's DAG plan, 2026-11-22). Below 768 px:
+     1. before Quarto draws the diagrams (it reads each pre.mermaid-js on window load), turn LR / RL flows top-to-bottom,
+        so they fit the width and read by scrolling down like the page;
+     2. after drawing, any diagram whose text is still under 11 px keeps an 11 px size and scrolls sideways in its box. -->
+<style>
+  @media (max-width: 767.98px) {
+    .phone-diagram-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .phone-diagram-scroll > svg.mermaid-js { max-width: none !important; }
+  }
+</style>
+<script>
+(function () {
+  if (!window.matchMedia('(max-width: 767.98px)').matches) return;
+  document.querySelectorAll('pre.mermaid-js').forEach(function (pre) {
+    pre.textContent = pre.textContent
+      .replace(/^(\s*(?:flowchart|graph)\s+)(LR|RL)\b/m, '$1TD')
+      .replace(/^(\s*direction\s+)(LR|RL)\b/gm, '$1TB');
+  });
+  var MIN = 11;
+  function fit() {
+    document.querySelectorAll('svg.mermaid-js').forEach(function (svg) {
+      var vb = svg.viewBox && svg.viewBox.baseVal, w = svg.getBoundingClientRect().width;
+      var label = svg.querySelector('.nodeLabel');
+      if (!vb || !vb.width || !w || !label) return;
+      var size = parseFloat(getComputedStyle(label).fontSize) * w / vb.width;
+      if (size >= MIN) return;
+      svg.parentElement.classList.add('phone-diagram-scroll');
+      svg.style.width = Math.ceil(w * MIN / size) + 'px';
+    });
+  }
+  window.addEventListener('load', function () {
+    var n = 0, t = setInterval(function () {           // Quarto renders asynchronously after load
+      if (!document.querySelector('pre.mermaid-js') || ++n > 40) { clearInterval(t); fit(); }
+    }, 250);
+  });
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../../ch22/ep14-agent-skills/ep14-lab4-deepagents-skills.html" class="pagination-link" aria-label="Lab 4 — The same skills with deepagents">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">Lab 4 — The same skills with deepagents</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../../ch24/ep15-multi-agent-systems/ep15-lab1-supervisor.html" class="pagination-link" aria-label="Lab 1 — A supervisor and its workers, from scratch">
+        <span class="nav-page-text"><span class="chapter-title">Lab 1 — A supervisor and its workers, from scratch</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
