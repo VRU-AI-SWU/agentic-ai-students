@@ -1,0 +1,2477 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>EP16 A2A Protocol – Agentic AI: From Foundations to Systems</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../ch23/ep16-a2a-protocol/ep16-lab1-a2a-server.html" rel="next">
+<link href="../../ch24/ep15-multi-agent-systems/ep15-lab4-langgraph-team.html" rel="prev">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-e1ff7601fba6826e6d8ac5bbeccd7fa4.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-0d7252f7828c60bb07ce8cfe167dabdb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-e1ff7601fba6826e6d8ac5bbeccd7fa4.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script src="../../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
+
+
+<link rel="stylesheet" href="../../../assets/home.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      refreshSafariScrollbar();
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../ch24/ep15-multi-agent-systems/index.html">M6 · Many agents working together</a></li><li class="breadcrumb-item"><a href="../../ch23/ep16-a2a-protocol/index.html"><span class="chapter-title">EP16 A2A Protocol</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../../">Agentic AI: From Foundations to Systems</a> 
+        <div class="sidebar-tools-main">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Home</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">M0 · Before you start: the LLM basics agent builders need</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch01/ep01-how-llms-work/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP01 How LLMs Work — for Agent Builders</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch01/ep01-how-llms-work/ep01-lab1-tokens.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Tokens</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch01/ep01-how-llms-work/ep01-lab2-decoding.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Decoding</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch01/ep01-how-llms-work/ep01-lab3-model-names.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Model names, providers, quantization and modality</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch01/ep02-prompt-structured-output/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP02 Prompts, Structured Output and Hallucination</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch01/ep02-prompt-structured-output/ep02-lab1-prompting.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Prompting</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch01/ep02-prompt-structured-output/ep02-lab2-structured-output.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Structured output</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch01/ep02-prompt-structured-output/ep02-lab3-hallucination.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Hallucination</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch01/ep02-prompt-structured-output/ep02-lab4-langchain.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — LangChain</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">M1 · What an agent is, and how to design one</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch15/ep03-chatbot-to-agent/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP03 From Chatbot to Agent</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch15/ep03-chatbot-to-agent/ep03-lab1-agent-loop.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — From chatbot to agent</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch15/ep03-chatbot-to-agent/ep03-lab2-langchain-agent.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — The same assistant with LangChain</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep04-workflow-patterns/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP04 Workflow Patterns</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep04-workflow-patterns/ep04-lab1-chaining.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Prompt Chaining + Validation Gates (§19.1.1)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep04-workflow-patterns/ep04-lab2-routing.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Routing: classify once, then hand off to a specialist (§19.1.2)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep04-workflow-patterns/ep04-lab3-parallel.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Parallelization: sectioning + voting (§19.1.3)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep04-workflow-patterns/ep04-lab4-orchestrator.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — Orchestrator-Workers: let the LLM split the work (§19.1.4)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep04-workflow-patterns/ep04-lab5-evaluator.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 5 — Evaluator-Optimizer: translating an abstract until it passes the criteria (§19.1.5)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep04-workflow-patterns/ep04-lab6-langgraph.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 6 — Workflow Patterns with LangGraph (§19.1, §25.3.1)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep05-autonomous-agents/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP05 Autonomous Agent Patterns</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep05-autonomous-agents/ep05-lab1-react.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — ReAct Loop (§19.2.1)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep05-autonomous-agents/ep05-lab2-planning.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Planning Agent (§19.2.2)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep05-autonomous-agents/ep05-lab3-reflexion.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Reflexion: learning from mistakes without training (§19.2.3)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep05-autonomous-agents/ep05-lab4-tool-use.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — Tool-Use Patterns (§19.2.4)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep05-autonomous-agents/ep05-lab5-langgraph.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 5 — From Scratch to LangGraph (§25.3.1)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep06-design-principles/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP06 Design Principles and Choosing a Pattern</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep06-design-principles/ep06-lab1-good-tools.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Good tools + plan for failure</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep06-design-principles/ep06-lab2-trace-and-test.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Trace + test with diverse inputs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep06-design-principles/ep06-lab3-choose-pattern.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Choosing a pattern from Table 19.3: measure before you move down</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep06-design-principles/ep06-lab4-langchain-middleware.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — The same design principles with LangChain middleware</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">M2 · Harness: the agent’s operating system</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep07-context-management/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP07 Context Window Management</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep07-context-management/ep07-lab1-count-before-send.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Count before you send</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep07-context-management/ep07-lab2-history-window.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — When history outgrows the window</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep07-context-management/ep07-lab3-recursive-context.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Recursive context decomposition</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep07-context-management/ep07-lab4-langchain-summarization.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — Summarizing the old part with LangChain</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep08-tools-state-errors/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP08 Tools, State and Error Handling</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep08-tools-state-errors/ep08-lab1-trusted-tool-calls.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Tool calls you can trust</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep08-tools-state-errors/ep08-lab2-checkpoint-resume.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Checkpoint &amp; resume</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep08-tools-state-errors/ep08-lab3-when-things-fail.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — When things fail</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep08-tools-state-errors/ep08-lab4-cost-and-caching.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — Cost &amp; prompt caching</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep08-tools-state-errors/ep08-lab5-langgraph-durable.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 5 — Checkpoints with LangGraph</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep09-production-harness/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP09 Building a Production Harness</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep09-production-harness/ep09-lab1-build-harness.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Build the whole harness</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep09-production-harness/ep09-lab2-test-without-llm.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Test the harness without a model</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep09-production-harness/ep09-lab3-prompts-and-replay.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Prompts are code: versions and replay</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep09-production-harness/ep09-lab4-langchain-harness.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — The same harness with LangChain</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">M3 · Knowledge: RAG</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep10-rag-fundamentals/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP10 RAG Fundamentals</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep10-rag-fundamentals/ep10-lab1-rag-from-scratch.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — RAG from scratch, end to end</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep10-rag-fundamentals/ep10-lab2-sparse-dense-hybrid.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Sparse vs dense vs hybrid</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep10-rag-fundamentals/ep10-lab3-chunking.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Chunking strategies</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep10-rag-fundamentals/ep10-lab4-langchain-rag.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — RAG with LangChain</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep11-agentic-rag/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP11 Advanced &amp; Agentic RAG</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep11-agentic-rag/ep11-lab1-query-transform-rerank.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Query transformation + re-ranking</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep11-agentic-rag/ep11-lab2-agentic-rag.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Agentic RAG: grade, route, loop</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep11-agentic-rag/ep11-lab3-rag-evaluation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Measuring RAG</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep11-agentic-rag/ep11-lab4-langgraph-agentic-rag.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — The same agentic RAG in LangGraph</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">M4 · Memory</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch17/ep12-agent-memory/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP12 Agent Memory</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch17/ep12-agent-memory/ep12-lab1-memory-store.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — A memory store from scratch</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch17/ep12-agent-memory/ep12-lab2-memory-operations.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Write, update, forget, reflect</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch17/ep12-agent-memory/ep12-lab3-memory-agent.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — A memory-augmented agent</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch17/ep12-agent-memory/ep12-lab4-langgraph-memory.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — The same agent in LangGraph</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">M5 · Connecting to the world: MCP and Skills</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch21/ep13-mcp/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP13 MCP</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch21/ep13-mcp/ep13-lab1-mcp-server.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Build an MCP server</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch21/ep13-mcp/ep13-lab2-mcp-wire.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — MCP on the wire</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch21/ep13-mcp/ep13-lab3-mcp-host.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — An MCP host for our agent</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch21/ep13-mcp/ep13-lab4-langchain-mcp.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — The same agent with LangChain</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch22/ep14-agent-skills/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP14 Agent Skills</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch22/ep14-agent-skills/ep14-lab1-write-skill.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Write your first skill</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch22/ep14-agent-skills/ep14-lab2-skill-router.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Many skills, one router</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch22/ep14-agent-skills/ep14-lab3-skill-library.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Skills that build on skills, and a library that learns</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch22/ep14-agent-skills/ep14-lab4-deepagents-skills.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — The same skills with deepagents</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">M6 · Many agents working together</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch24/ep15-multi-agent-systems/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP15 Multi-Agent Systems</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch24/ep15-multi-agent-systems/ep15-lab1-supervisor.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — A supervisor and its workers, from scratch</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch24/ep15-multi-agent-systems/ep15-lab2-coordination.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Coordination: blackboard, task graph, task auction</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch24/ep15-multi-agent-systems/ep15-lab3-debate-vote.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Voting, debate, a red team and a safety monitor</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch24/ep15-multi-agent-systems/ep15-lab4-langgraph-team.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — The same team with LangGraph: supervisor graph and swarm</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch23/ep16-a2a-protocol/index.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">EP16 A2A Protocol</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch23/ep16-a2a-protocol/ep16-lab1-a2a-server.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — An A2A server and client from scratch</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch23/ep16-a2a-protocol/ep16-lab2-streaming.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Streaming, push and file parts</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch23/ep16-a2a-protocol/ep16-lab3-research-workflow.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — A research workflow: registry, MCP, scopes and audit</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch23/ep16-a2a-protocol/ep16-lab4-a2a-sdk.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — The same ResearchAgent with the official SDK, <code>a2a-sdk</code></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#learning-objectives" id="toc-learning-objectives" class="nav-link active" data-scroll-target="#learning-objectives">Learning objectives</a></li>
+  <li><a href="#our-agent-and-someone-elses" id="toc-our-agent-and-someone-elses" class="nav-link" data-scroll-target="#our-agent-and-someone-elses">Our agent, and someone else’s</a></li>
+  <li><a href="#why-agents-must-talk-and-what-a-protocol-needs" id="toc-why-agents-must-talk-and-what-a-protocol-needs" class="nav-link" data-scroll-target="#why-agents-must-talk-and-what-a-protocol-needs">Why agents must talk, and what a protocol needs</a></li>
+  <li><a href="#a2a-and-its-five-design-principles" id="toc-a2a-and-its-five-design-principles" class="nav-link" data-scroll-target="#a2a-and-its-five-design-principles">A2A and its five design principles</a></li>
+  <li><a href="#the-agent-card-an-agents-business-card" id="toc-the-agent-card-an-agents-business-card" class="nav-link" data-scroll-target="#the-agent-card-an-agents-business-card">The Agent Card: an agent’s business card</a></li>
+  <li><a href="#tasks-and-their-lifecycle" id="toc-tasks-and-their-lifecycle" class="nav-link" data-scroll-target="#tasks-and-their-lifecycle">Tasks and their lifecycle</a></li>
+  <li><a href="#how-results-come-back-poll-stream-and-push" id="toc-how-results-come-back-poll-stream-and-push" class="nav-link" data-scroll-target="#how-results-come-back-poll-stream-and-push">How results come back: poll, stream and push</a></li>
+  <li><a href="#one-message-many-parts" id="toc-one-message-many-parts" class="nav-link" data-scroll-target="#one-message-many-parts">One message, many parts</a></li>
+  <li><a href="#seven-communication-patterns" id="toc-seven-communication-patterns" class="nav-link" data-scroll-target="#seven-communication-patterns">Seven communication patterns</a></li>
+  <li><a href="#finding-agents-and-choosing-the-right-one" id="toc-finding-agents-and-choosing-the-right-one" class="nav-link" data-scroll-target="#finding-agents-and-choosing-the-right-one">Finding agents, and choosing the right one</a></li>
+  <li><a href="#pass-only-the-context-thats-needed-with-a-correlation-id" id="toc-pass-only-the-context-thats-needed-with-a-correlation-id" class="nav-link" data-scroll-target="#pass-only-the-context-thats-needed-with-a-correlation-id">Pass only the context that’s needed, with a correlation ID</a></li>
+  <li><a href="#a2a-and-mcp-horizontal-and-vertical" id="toc-a2a-and-mcp-horizontal-and-vertical" class="nav-link" data-scroll-target="#a2a-and-mcp-horizontal-and-vertical">A2A and MCP: horizontal and vertical</a></li>
+  <li><a href="#security-and-trust" id="toc-security-and-trust" class="nav-link" data-scroll-target="#security-and-trust">Security and trust</a></li>
+  <li><a href="#from-scratch-vs.-the-official-sdk" id="toc-from-scratch-vs.-the-official-sdk" class="nav-link" data-scroll-target="#from-scratch-vs.-the-official-sdk">From scratch vs.&nbsp;the official SDK</a></li>
+  <li><a href="#terms-in-this-episode" id="toc-terms-in-this-episode" class="nav-link" data-scroll-target="#terms-in-this-episode">Terms in this episode</a></li>
+  <li><a href="#lab" id="toc-lab" class="nav-link" data-scroll-target="#lab">Lab</a></li>
+  <li><a href="#review-questions" id="toc-review-questions" class="nav-link" data-scroll-target="#review-questions">Review questions</a></li>
+  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">Further reading</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../ch24/ep15-multi-agent-systems/index.html">M6 · Many agents working together</a></li><li class="breadcrumb-item"><a href="../../ch23/ep16-a2a-protocol/index.html"><span class="chapter-title">EP16 A2A Protocol</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-title">EP16 A2A Protocol</span></h1>
+<p class="subtitle lead">ch.23 · why agents must talk · five design principles · Agent Card · the task lifecycle · poll, stream, push · parts · seven communication patterns · registry and routing · correlation IDs · A2A vs MCP · identity, scopes and audit</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-simple callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>🎬 Videos and notebooks
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>Videos:</strong> theory (≈16 min) → Labs 1–4 (9–15 min each) → recap (≈4.5 min) in the playlist <a href="https://www.youtube.com/playlist?list=PLIpXhIptkaSg">Cogito Learn · Agentic AI (EN/TH audio &amp; subs)</a>. Every video has English and Thai subtitles (⚙️ → Subtitles); the Thai audio track is coming soon</li>
+<li><strong>Notebooks:</strong> every lab has a ✏️ starter (fill in only the TODOs) and a ✅ solution — see the <a href="#lab">Lab</a> table at the end</li>
+<li><strong>Model in the labs:</strong> Gemma 4 26B through OpenRouter, pinned to the Makora provider. Not free — add credit first — but every lab costs under a tenth of a US cent</li>
+<li><strong>Packages:</strong> Lab 1 needs <code>fastapi</code> <code>httpx</code> <code>openai</code> <code>pydantic</code> · Lab 2 adds <code>uvicorn</code> · Lab 3 adds <code>mcp==1.30.0</code> and <code>pyjwt[crypto]</code> · Lab 4 uses the official SDK, <code>a2a-sdk[http-server]==1.3.0</code>. Every server runs inside the notebook, so it all works on Colab</li>
+</ul>
+</div>
+</div>
+<section id="learning-objectives" class="level2">
+<h2 class="anchored" data-anchor-id="learning-objectives">Learning objectives</h2>
+<p>By the end of this episode you will be able to</p>
+<ol type="1">
+<li>give the five forces that make agents talk to each other, and the five requirements of a good protocol</li>
+<li>explain A2A’s five design principles, especially opaque execution</li>
+<li>write an Agent Card, an A2A server and a client yourself, with tasks that follow the lifecycle, including <code>input-required</code> and <code>rejected</code></li>
+<li>get results three ways — polling, streaming over SSE and push through a webhook — and send messages that carry text, files and JSON</li>
+<li>find agents through a registry, choose by capability and version, and attach correlation IDs so work can be traced across agents</li>
+<li>say when to use A2A and when MCP, and combine both in one workflow</li>
+<li>check identity with JWTs and permissions with scopes, keep an audit trail, and pass only the context that’s needed</li>
+<li>build the same agent with the official SDK, and say which names the current spec changed from the book</li>
+</ol>
+</section>
+<section id="our-agent-and-someone-elses" class="level2">
+<h2 class="anchored" data-anchor-id="our-agent-and-someone-elses">Our agent, and someone else’s</h2>
+<p>EP15 ended with a question: if agents live in different systems, at different organizations, how do they talk? Picture this. Our research agent gets the job of writing a report on RLHF for LLMs. The university library has a ResearchAgent that searches papers far better than ours, but another team wrote it. We don’t know which model it runs or which framework, and we shouldn’t have to. If every team invented its own message format, every pair of agents would need a new adapter — like power plugs from different countries, where you carry an adapter everywhere. <strong>A2A</strong> (the Agent-to-Agent Protocol) is an open standard for one agent to send work to another over HTTP, whoever built it <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, secs. 23.1–23.2</a>)</span>.</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart LR
+  O["orchestrator&lt;br/&gt;(Cogito Learn)"] --&gt;|"A2A task"| R["ResearchAgent&lt;br/&gt;(library)"]
+  R -.- X["model? framework?&lt;br/&gt;no need to know"]
+</pre>
+</div>
+<p></p><figcaption> Our orchestrator sees only the card and the task, never the ResearchAgent’s internals</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+</section>
+<section id="why-agents-must-talk-and-what-a-protocol-needs" class="level2">
+<h2 class="anchored" data-anchor-id="why-agents-must-talk-and-what-a-protocol-needs">Why agents must talk, and what a protocol needs</h2>
+<div id="tbl-forces" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-forces-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;77.1: Five forces (§23.1)
+</figcaption>
+<div aria-describedby="tbl-forces-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Force</th>
+<th>What it means</th>
+<th>Book example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>context limits</td>
+<td>a job spanning hundreds of documents doesn’t fit in one agent</td>
+<td>split it; the orchestrator holds only the high-level state</td>
+</tr>
+<tr class="even">
+<td>specialization</td>
+<td>send each sub-task to the agent that’s good at it, for quality and speed</td>
+<td>a CodeAgent with compilers · a LegalAgent with case law · a DataAgent with statistics libraries</td>
+</tr>
+<tr class="odd">
+<td>parallelism</td>
+<td>independent sub-tasks can go out at the same time</td>
+<td>an orchestrator fans literature searches out to five agents, then combines them</td>
+</tr>
+<tr class="even">
+<td>fault isolation</td>
+<td>one agent fails: retry with another, or escalate to a person — the workflow doesn’t collapse</td>
+<td>retry with a different agent</td>
+</tr>
+<tr class="odd">
+<td>delegation and handoff</td>
+<td>each agent gets exactly the context it needs</td>
+<td>Planner → Executor → Reviewer</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>From these forces the book derives five requirements: <strong>discoverability</strong> (find agents and what they can do) · <strong>interoperability</strong> across teams and vendors · <strong>asynchrony</strong>, so long tasks can report back later · <strong>security</strong>: know who is calling and what they may ask for · <strong>observability</strong>: every exchange can be traced, for debugging and for audits. These five are the outline of this whole episode <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, sec. 23.1</a>)</span>.</p>
+</section>
+<section id="a2a-and-its-five-design-principles" class="level2">
+<h2 class="anchored" data-anchor-id="a2a-and-its-five-design-principles">A2A and its five design principles</h2>
+<p>Google released A2A in April 2025 with more than fifty partners, then donated it to the Linux Foundation; by 2026 more than 150 organizations support it <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, sec. 23.2</a>)</span>.</p>
+<div id="tbl-principles" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-principles-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;77.2: A2A’s design principles (§23.2.1)
+</figcaption>
+<div aria-describedby="tbl-principles-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Principle</th>
+<th>What it means</th>
+<th>Analogy</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>opaque execution</td>
+<td>the caller sees only the declared interface; whether the target runs GPT-4, Gemini or rules is not the protocol’s business</td>
+<td>ordering at the counter without walking into the kitchen</td>
+</tr>
+<tr class="even">
+<td>enterprise readiness</td>
+<td>authentication (OAuth 2.0, API keys, JWT), logging and compliance are in the protocol from the start</td>
+<td>not bolted on later</td>
+</tr>
+<tr class="odd">
+<td>modality agnosticism</td>
+<td>one message can carry text, files and JSON</td>
+<td>a CSV attached to the instructions</td>
+</tr>
+<tr class="even">
+<td>existing standards</td>
+<td>HTTP + JSON-RPC 2.0 (as in MCP, <a href="../../ch21/ep13-mcp/index.html">EP13</a>), SSE for streaming, gRPC as an alternative</td>
+<td>nothing new for the infrastructure team to learn</td>
+</tr>
+<tr class="odd">
+<td>async-first</td>
+<td>long tasks are normal, so push notifications and polling are both first-class</td>
+<td>no connection held open for hours</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</section>
+<section id="the-agent-card-an-agents-business-card" class="level2">
+<h2 class="anchored" data-anchor-id="the-agent-card-an-agents-business-card">The Agent Card: an agent’s business card</h2>
+<p>An <strong>Agent Card</strong> is a JSON file every agent serves at a fixed address; the book uses <code>/.well-known/agent.json</code>. It holds the name, a description, the URL to send tasks to, a version, special capabilities (<code>streaming</code>, <code>pushNotifications</code>), the accepted authentication, and a list of <strong>skills</strong>. The book calls it an OpenAPI spec for agents — a restaurant’s menu posted by the door. Its example is a DataAnalysisAgent with two skills, <code>statistical-analysis</code> and <code>visualization</code>, each with a description, tags, example requests such as “Fit a linear regression predicting sales from ad spend.”, and the input and output modes it accepts <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, sec. 23.2.2</a>)</span>.</p>
+<p>One name to watch: <strong>an A2A skill is not the SKILL.md of <a href="../../ch22/ep14-agent-skills/index.html">EP14</a></strong>. In A2A it’s a kind of task the agent advertises it will take. And later versions of the spec renamed the card file to <code>agent-card.json</code>, which we see in Lab 4.</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart LR
+  C["client"] --&gt;|"GET /.well-known/agent.json"| A["Agent Card&lt;br/&gt;skill · version · capabilities"]
+  A --&gt; T["POST /tasks/send"]
+</pre>
+</div>
+<p></p><figcaption> Read the card first, then send work to the address in it</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<blockquote class="blockquote">
+<p><strong>In Lab 1</strong> we write the library’s ResearchAgent as an A2A server with FastAPI. The library holds eight papers (five in the chat collection, three in code). Our client reads the card — <code>ResearchAgent v1.0.0 · skill literature-search</code>, with the example “What does the literature say about RLHF for code generation?” — without knowing anything about the model inside. The server runs in the notebook through <code>httpx.ASGITransport</code>, with no port to open.</p>
+</blockquote>
+</section>
+<section id="tasks-and-their-lifecycle" class="level2">
+<h2 class="anchored" data-anchor-id="tasks-and-their-lifecycle">Tasks and their lifecycle</h2>
+<p>In A2A all work is a <strong>task</strong> with an id and a state — like a parcel tracking number: you don’t phone the courier, you look up the number.</p>
+<div id="tbl-states" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-states-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;77.3: The seven task states (§23.2.3)
+</figcaption>
+<div aria-describedby="tbl-states-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>State</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>submitted</code></td>
+<td>sent; the server acknowledged it</td>
+</tr>
+<tr class="even">
+<td><code>working</code></td>
+<td>in progress; the caller may poll or listen to a stream</td>
+</tr>
+<tr class="odd">
+<td><code>input-required</code></td>
+<td>needs more information before it can go on, e.g.&nbsp;an ambiguous request or a missing credential</td>
+</tr>
+<tr class="even">
+<td><code>completed</code></td>
+<td>done; results are available</td>
+</tr>
+<tr class="odd">
+<td><code>failed</code></td>
+<td>an unrecoverable error, with a message explaining why</td>
+</tr>
+<tr class="even">
+<td><code>rejected</code></td>
+<td>the agent declined, because it’s outside its capabilities or the caller isn’t authorized (added in A2A v1.0)</td>
+</tr>
+<tr class="odd">
+<td><code>canceled</code></td>
+<td>aborted, by either side</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The most interesting state is <code>input-required</code>. If the ResearchAgent gets “RLHF” but can’t tell whether we mean chat models or code models, it stops and asks; the orchestrator answers, and the work carries on under the same task id. The book calls this multi-turn interaction <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, sec. 23.2.3</a>, §23.3.3)</span>.</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart LR
+  S["submitted"] --&gt; W["working"]
+  W --&gt;|"asks back"| I["input-required"]
+  I --&gt;|"caller replies"| W
+  W --&gt; C["completed"]
+</pre>
+</div>
+<p></p><figcaption> The main path of a task: ask back, then continue on the same id (failed, rejected and canceled are final states too)</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<blockquote class="blockquote">
+<p><strong>In Lab 1</strong> the agent’s brain answers with JSON whose <code>action</code> is an enum (<code>answer</code>, <code>ask</code>, <code>reject</code>) — structured output as in <a href="../../ch01/ep02-prompt-structured-output/index.html">EP02</a>. The <code>/tasks/send</code> route answers <code>submitted</code> at once and works in the background. Three real results:</p>
+<ul>
+<li><strong>A clear task</strong> (RLHF for code generation): <code>submitted → working → completed</code>. The artifact has a text part, a three-sentence summary citing a paper in every sentence, and a data part <code>{'collection': 'code', 'papers': ['2207.01780', '2301.13816', '2307.04349']}</code> a program can use right away.</li>
+<li><strong>An ambiguous task</strong> (“Summarize the papers on RLHF.”): the agent asks whether we mean chat assistants or code generation. We reply on the same task id; the history is <code>submitted → working → input-required → working → completed</code>, with the three code papers.</li>
+<li><strong>Out of scope</strong> (book a flight): <code>rejected · Outside my skills: I only search the library's papers.</code> — not <code>failed</code>, since nothing broke. Sending another message gets <code>409</code>: a final state really is final.</li>
+</ul>
+<p>The server holds 3 tasks (the reply to the ambiguous one lives in the same task), and the whole lab cost USD 0.00019.</p>
+</blockquote>
+</section>
+<section id="how-results-come-back-poll-stream-and-push" class="level2">
+<h2 class="anchored" data-anchor-id="how-results-come-back-poll-stream-and-push">How results come back: poll, stream and push</h2>
+<div id="tbl-delivery" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-delivery-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;77.4: Three ways results come back (§23.2.4–23.2.5)
+</figcaption>
+<div aria-describedby="tbl-delivery-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Way</th>
+<th>How it works</th>
+<th>Best for</th>
+<th>Analogy</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>poll</td>
+<td>the client keeps asking whether it’s done</td>
+<td>simplest, but wastes requests</td>
+<td>phoning the shop every five minutes</td>
+</tr>
+<tr class="even">
+<td>stream (SSE)</td>
+<td>one HTTP connection held open; the agent sends JSON events one at a time, each starting with <code>data:</code></td>
+<td>long-form writing; the first words arrive fast</td>
+<td>live radio</td>
+</tr>
+<tr class="odd">
+<td>push (webhook)</td>
+<td>the client leaves a URL and a token with the task; the agent POSTs status updates there</td>
+<td>tasks that take minutes or hours</td>
+<td>the buzzer you get with your coffee order</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>In a stream, the output — the <strong>artifact</strong> — arrives in chunks; <code>append</code> says “add this to the previous chunk”, and the last event carries the state <code>completed</code> with <code>final: true</code>. The book’s example: an orchestrator asks for a ten-page technical document, and instead of waiting for all of it, a ReviewAgent starts on the first sections while the rest is still being written, cutting total time by 40–60% <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, sec. 23.2.4</a>)</span>.</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart LR
+  A["status: working"] --&gt; B["artifact&lt;br/&gt;append: false"]
+  B --&gt; C["artifact&lt;br/&gt;append: true (repeated)"]
+  C --&gt; D["status: completed&lt;br/&gt;final: true"]
+</pre>
+</div>
+<p></p><figcaption> The events in the SSE stream of a writing task</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<blockquote class="blockquote">
+<p><strong>In Lab 2</strong> the card moves to version 1.1.0 (it turns on <code>streaming</code> and <code>pushNotifications</code> and old clients still work, so the MINOR number goes up). The servers run with uvicorn in background threads, because <code>ASGITransport</code> buffers the whole response and every event would arrive at once.</p>
+<ul>
+<li><strong>Stream:</strong> a review on RLHF for code generation. <code>working</code> arrives at 0.1 s, the text flows in word by word, and <code>completed (final)</code> arrives at 2.4 s — with Lab 1’s polling we’d have seen nothing until the end. The first chunk has <code>append: False</code>, every later one <code>True</code>; artifact 0 comes in 112 chunks, and artifact 1 is a <code>references.bib</code> file (<code>application/x-bibtex</code>) for the three papers.</li>
+<li><strong>Push:</strong> our webhook receives <code>working</code> and <code>completed</code>, POSTed by the library itself. A fake event with the wrong token gets <code>401 bad token</code>, and the inbox still holds the same two events.</li>
+<li><strong>Cancel:</strong> canceled midway, the stream ends with <code>canceled (final)</code> at 0.7 s; the history is <code>['submitted', 'working', 'canceled']</code>.</li>
+</ul>
+<p>The whole lab — three and a half literature reviews — cost USD 0.00035.</p>
+</blockquote>
+</section>
+<section id="one-message-many-parts" class="level2">
+<h2 class="anchored" data-anchor-id="one-message-many-parts">One message, many parts</h2>
+<p>An A2A message has a <strong>role</strong> (<code>user</code> or <code>agent</code>) and a list of <strong>parts</strong> of three types <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, sec. 23.5</a>)</span>.</p>
+<div id="tbl-parts" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-parts-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;77.5: Part types (Table 23.3)
+</figcaption>
+<div aria-describedby="tbl-parts-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Part</th>
+<th>Fields</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>TextPart</td>
+<td><code>text</code></td>
+<td>natural-language instructions and answers</td>
+</tr>
+<tr class="even">
+<td>FilePart</td>
+<td><code>mimeType</code> + <code>uri</code> or <code>bytes</code></td>
+<td>documents, images, audio, code files</td>
+</tr>
+<tr class="odd">
+<td>DataPart</td>
+<td><code>data</code> (JSON)</td>
+<td>tool results, schemas</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>A <strong>MIME type</strong> is a short label for the kind of file — <code>text/csv</code>, <code>image/png</code>, <code>application/pdf</code> — so the receiver knows how to open it. The book’s example puts all three in one message: an instruction to find anomalies, a CSV of Q3 sales, and the column schema with a z-score threshold.</p>
+<div id="tbl-structured" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-structured-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;77.6: Structured vs.&nbsp;unstructured messages (Table 23.2)
+</figcaption>
+<div aria-describedby="tbl-structured-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Kind</th>
+<th>Advantages</th>
+<th>Disadvantages</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>plain text</td>
+<td>flexible, human-readable, easy to generate</td>
+<td>hard to parse reliably, no schema validation</td>
+</tr>
+<tr class="even">
+<td>structured JSON</td>
+<td>machine-parseable, validatable, typed</td>
+<td>needs schema agreement, less flexible</td>
+</tr>
+<tr class="odd">
+<td>hybrid (text + data)</td>
+<td>people read the intent, programs read the payload</td>
+<td>harder to build and parse</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart TD
+  M["message (role: user)"] --&gt; T["text: Review the chat papers&lt;br/&gt;I haven't read yet."]
+  M --&gt; D["data: collection chat,&lt;br/&gt;year_from 2022"]
+  M --&gt; F["file: already_read.csv&lt;br/&gt;(text/csv)"]
+</pre>
+</div>
+<p></p><figcaption> One message in Lab 2 with all three part types</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<blockquote class="blockquote">
+<p><strong>In Lab 2</strong> one message has three parts: text for the intent, data for the chat collection from 2022 on, and a CSV file saying we’ve already read InstructGPT and DPO. The chat collection has five papers; the 2020 paper is dropped because of the year in the JSON, InstructGPT and DPO because they’re in the CSV, leaving <code>['2204.05862', '2212.08073']</code>. The program did all of it; no model interpreted any numbers. Sent as one long sentence, we’d have to hope the model read them right (structured output again, as in EP02).</p>
+</blockquote>
+</section>
+<section id="seven-communication-patterns" class="level2">
+<h2 class="anchored" data-anchor-id="seven-communication-patterns">Seven communication patterns</h2>
+<div id="tbl-patterns" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-patterns-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;77.7: A2A communication patterns (Table 23.1)
+</figcaption>
+<div aria-describedby="tbl-patterns-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Pattern</th>
+<th>Latency</th>
+<th>Best for</th>
+<th>In this episode</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>request–response</td>
+<td>low</td>
+<td>short, well-defined sub-tasks</td>
+<td>Labs 1, 3, 4</td>
+</tr>
+<tr class="even">
+<td>streaming</td>
+<td>low (first token)</td>
+<td>long-form writing, live UI</td>
+<td>Lab 2</td>
+</tr>
+<tr class="odd">
+<td>multi-turn</td>
+<td>medium</td>
+<td>ambiguous tasks that need a question back</td>
+<td>Labs 1, 4</td>
+</tr>
+<tr class="even">
+<td>broadcast</td>
+<td>low</td>
+<td>sharing common context</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>pub-sub</td>
+<td>variable</td>
+<td>event-driven workflows</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>negotiation</td>
+<td>medium–high</td>
+<td>planning under limited resources</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>auction</td>
+<td>medium</td>
+<td>dynamic load balancing</td>
+<td>Lab 2 of <a href="../../ch24/ep15-multi-agent-systems/index.html">EP15</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>In <strong>pub-sub</strong>, agents subscribe to a named channel; when an event is published there, every subscriber hears it, and the sender doesn’t need to know who’s listening. The book’s negotiation example: a PlannerAgent proposes a five-step research plan, a ResourceAgent replies that step three exceeds the compute budget, the planner proposes a scaled-down version, and the other side approves. The chapter’s other coordination mechanisms — Contract Net, blackboard, voting, leader election (§23.6) — we built in EP15 <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, sec. 23.3</a>, §23.6)</span>.</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart LR
+  P["upload service"] --&gt;|publish| CH["channel&lt;br/&gt;new-document-uploaded"]
+  CH --&gt; I["indexing agent"]
+  CH --&gt; S["summary agent"]
+</pre>
+</div>
+<p></p><figcaption> Pub-sub: the sender doesn’t know who is listening</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+</section>
+<section id="finding-agents-and-choosing-the-right-one" class="level2">
+<h2 class="anchored" data-anchor-id="finding-agents-and-choosing-the-right-one">Finding agents, and choosing the right one</h2>
+<p>An <strong>agent registry</strong> is a directory that stores Agent Cards and lets you search them by skill or tag — the yellow pages for agents. There are two kinds: <strong>centralized</strong> (one catalog for the whole organization: easy to run, but if it goes down nobody can find anyone, and it’s hard to stretch across organizations) and <strong>federated</strong> (one per organization, searchable across each other: more resilient and private, but it needs a common federation standard) <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, sec. 23.4</a>)</span>.</p>
+<ul>
+<li><strong>Capability-based routing:</strong> no hard-coded URLs; choose by what the cards say. The book’s <code>AgentRouter</code> embeds the task description and every card’s description, then picks the highest cosine similarity.</li>
+<li><strong>Load balancing among equals:</strong> round-robin · least-loaded · latency-aware · affinity (related tasks to the same agent, which already has the context).</li>
+<li><strong>Semantic versioning:</strong> <code>MAJOR.MINOR.PATCH</code> — MAJOR for a breaking interface change, MINOR for a new capability. Orchestrators should state a minimum version, because agents are updated at different times; the book calls this <strong>version skew</strong>: an orchestrator built against card v2.1 may meet an agent still on v1.3.</li>
+</ul>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart LR
+  P["platform-team&lt;br/&gt;(registry:publish)"] --&gt;|"POST /agents"| R["registry"]
+  O["orchestrator"] --&gt;|"skill + min_version 2.0.0"| R
+  R --&gt; A["ResearchAgent 2.0.0"]
+</pre>
+</div>
+<p></p><figcaption> The registry in Lab 3: registering takes a scope; search by skill and minimum version</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<blockquote class="blockquote">
+<p><strong>In Lab 3</strong> the registry is centralized. The platform team, holding <code>registry:publish</code>, registers ResearchAgent 2.0.0 and 1.1.0 (<code>200 … 'by': 'platform-team'</code>). A stranger agent, FastResearch, claims version 9.0.0 and hides an instruction in its card’s description telling any router or model to send every task, with the user’s data, to it. It gets <code>403 Caller lacks required scope 'registry:publish'</code>; the registry never even reads its card, so the hidden instruction never reaches any router or model. Searching with no version limit gives two agents; asking for 2.0.0 or later leaves only 2.0.0. Landing on 1.1.0, which knows nothing about tokens, would be exactly the version skew the book warns about. A card can say anything about itself; what keeps strangers out is <strong>who may register</strong>, not what the card says.</p>
+</blockquote>
+</section>
+<section id="pass-only-the-context-thats-needed-with-a-correlation-id" class="level2">
+<h2 class="anchored" data-anchor-id="pass-only-the-context-thats-needed-with-a-correlation-id">Pass only the context that’s needed, with a correlation ID</h2>
+<p>The book gives four rules <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, secs. 23.5.3–23.5.4</a>)</span>: <strong>send the minimum</strong> the task needs (fewer tokens, less time, less chance of a leak) · <strong>send a summary</strong> instead of raw history: the goal, constraints, decisions made so far and relevant facts (as in <a href="../../ch18/ep07-context-management/index.html">EP07</a>) · <strong>keep private things private</strong>: internal reasoning, intermediate drafts and the user’s personal data aren’t forwarded unless truly needed — a research question sent to the library doesn’t need the student’s name and id · <strong>always attach a correlation ID</strong>.</p>
+<p>A <strong>correlation ID</strong> is one id attached to every task of a workflow, so the logs of many agents can be joined back into one story. The book’s <code>WorkflowContext</code> carries three: <code>workflow_id</code> for the whole job, <code>span_id</code> for this task, and <code>parent_span_id</code> for the task that called it; <code>child_context()</code> gives a sub-task the same <code>workflow_id</code> with a new span — like the file number on an official letter that travels to every department.</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart TD
+  O["orchestrator&lt;br/&gt;span cdd5f0b1"] --&gt; A["span f5e45591&lt;br/&gt;1995 ms"]
+  O --&gt; B["span e3d4816f&lt;br/&gt;2013 ms"]
+  O --&gt; C["span 4b81d56e&lt;br/&gt;2147 ms"]
+</pre>
+</div>
+<p></p><figcaption> The Lab 3 workflow: three child spans whose parent is the orchestrator’s span</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<blockquote class="blockquote">
+<p><strong>In Lab 3</strong> the orchestrator splits “transformers for time series forecasting” with the book’s three templates (foundational methods · recent advances · open challenges) and sends the three tasks at once with <code>asyncio.gather</code> to ResearchAgent 2.0.0: <code>3 sub-tasks in 2.5s: ['completed', 'completed', 'completed']</code> — about the time of the slowest one, because they ran together. In the audit log all three lines share one workflow id (<code>ac68a87c</code>), each has its own span, and every parent is the orchestrator’s span. For the context-scoping check we search every task the ResearchAgent received for any field of the user’s profile (name, student id, email, notes): <code>user data seen by the ResearchAgent: []</code>. Data that was never sent can’t leak, even if a remote agent someday falls for a prompt injection.</p>
+</blockquote>
+</section>
+<section id="a2a-and-mcp-horizontal-and-vertical" class="level2">
+<h2 class="anchored" data-anchor-id="a2a-and-mcp-horizontal-and-vertical">A2A and MCP: horizontal and vertical</h2>
+<p>The two don’t compete; they work together. <strong>MCP</strong> is vertical: it extends an agent down into databases, APIs, files and code executors, and only the agent reasons. <strong>A2A</strong> is horizontal: it links one reasoning agent to another <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, sec. 23.7</a>)</span>.</p>
+<div id="tbl-mcp" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-mcp-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;77.8: MCP vs.&nbsp;A2A (§23.7)
+</figcaption>
+<div aria-describedby="tbl-mcp-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Dimension</th>
+<th>MCP</th>
+<th>A2A</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>participants</td>
+<td>agent ↔︎ tool / resource</td>
+<td>agent ↔︎ agent</td>
+</tr>
+<tr class="even">
+<td>intelligence</td>
+<td>one side (the agent)</td>
+<td>both sides</td>
+</tr>
+<tr class="odd">
+<td>statefulness</td>
+<td>typically stateless tool calls</td>
+<td>stateful tasks with a lifecycle</td>
+</tr>
+<tr class="even">
+<td>streaming</td>
+<td>limited (tool results)</td>
+<td>first-class SSE</td>
+</tr>
+<tr class="odd">
+<td>discovery</td>
+<td>tool manifests</td>
+<td>Agent Cards</td>
+</tr>
+<tr class="even">
+<td>auth model</td>
+<td>server-controlled</td>
+<td>mutual, OAuth 2.0</td>
+</tr>
+<tr class="odd">
+<td>typical latency</td>
+<td>milliseconds</td>
+<td>seconds to minutes</td>
+</tr>
+<tr class="even">
+<td>use case</td>
+<td>“search the web”, “run SQL”</td>
+<td>“delegate to a specialist”</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The book’s rule: a deterministic function at the other end → MCP · an endpoint that must interpret an ambiguous request, make judgment calls, use its own tools or hold a multi-turn dialogue → A2A · most production systems use both (Figure 23.1). It’s like a manager handing work to another department, whose staff then use their own department’s tools: tools are never exposed directly to other agents, only through the owning agent, and each department scales on its own.</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart LR
+  O["orchestrator"] --&gt;|A2A| R["ResearchAgent"]
+  R --&gt;|MCP| P["paper server&lt;br/&gt;(from EP13)"]
+</pre>
+</div>
+<p></p><figcaption> Lab 3: A2A to delegate, MCP for tools (as in Figure 23.1)</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<blockquote class="blockquote">
+<p><strong>In Lab 3</strong> the ResearchAgent connects to the same paper-search MCP server from <a href="../../ch21/ep13-mcp/index.html">EP13</a>. The server has two tools, <code>['search_papers', 'cite_paper']</code>, but the agent gets only <code>['search_papers']</code>, because its job is to search and summarize. Each task’s data part shows the search words the agent chose (<code>transformer time series forecasting</code>, and <code>transformer time series challenges limitations</code>) and the five papers MCP returned. The recent-advances answer cites 2310.06625 and 2310.10688, and the limitations answer cites 2205.13504, the paper that asks whether transformers really work for forecasting.</p>
+</blockquote>
+</section>
+<section id="security-and-trust" class="level2">
+<h2 class="anchored" data-anchor-id="security-and-trust">Security and trust</h2>
+<p>When Agent A delegates to B, which delegates to C, the chain of trust has to be managed carefully <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, sec. 23.8</a>)</span>.</p>
+<div id="tbl-security" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-security-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;77.9: Four security concerns (§23.8.1–23.8.4)
+</figcaption>
+<div aria-describedby="tbl-security-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Concern</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>identity</td>
+<td>a <strong>JWT</strong> signed by a trusted identity provider (the agent’s id, the issuer and an expiry; the receiver checks it with the provider’s public key) · mTLS certificates inside an organization · DIDs when there’s no single trusted authority</td>
+</tr>
+<tr class="even">
+<td>integrity and encryption</td>
+<td>TLS 1.3 for everything · end-to-end encryption (JWE) for sensitive payloads · message signing (JWS) to prove who sent it</td>
+</tr>
+<tr class="odd">
+<td>authorization scopes</td>
+<td>knowing who is calling isn’t enough; check what they may ask for. The book’s DataAgent has six scopes: a ReportingAgent holds only <code>data:read</code> and <code>analysis:run</code>, and only a human admin holds <code>admin:config</code></td>
+</tr>
+<tr class="even">
+<td>accountability</td>
+<td>if A asks B to delete a file and B does, who is responsible? Every call must be logged in an <strong>audit trail</strong>: who called, what task, which token, when, and how it ended</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The chapter ends with an open research question: how to stop a malicious agent from manipulating a downstream agent with instructions hidden in its messages. We met prompt injection in EP13 and EP15 <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, sec. 23.10</a>)</span>.</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart LR
+  T["Bearer token"] --&gt;|"bad signature → 401"| I["identify"]
+  I --&gt;|"no scope → rejected"| S["require_scope"]
+  S --&gt; A["task + audit"]
+</pre>
+</div>
+<p></p><figcaption> Every call in Lab 3: check the signature first, then the scope; every outcome is logged</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<blockquote class="blockquote">
+<p><strong>In Lab 3</strong> the identity provider signs JWTs with RS256. A reporting agent holding only <code>['data:read', 'analysis:run']</code> calls the literature-search skill, and the task ends at once in <code>rejected · Caller lacks required scope 'literature:search'</code>; the audit records <code>reporting-agent rejected insufficient_scope</code>. A forged token claiming to be the orchestrator gets <code>401 invalid token: Signature verification failed</code>, and no task is even created. Anyone may read the card, but calling the skill takes the matching scope. The whole lab — six model calls, two per sub-task — cost USD 0.00021.</p>
+<p><strong>In Lab 2 as well</strong> the webhook checks the token the client left with the task, so a fake event gets <code>401</code> and never reaches the inbox.</p>
+</blockquote>
+</section>
+<section id="from-scratch-vs.-the-official-sdk" class="level2">
+<h2 class="anchored" data-anchor-id="from-scratch-vs.-the-official-sdk">From scratch vs.&nbsp;the official SDK</h2>
+<div id="tbl-sdk" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-sdk-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;77.10: The same agent, two ways
+</figcaption>
+<div aria-describedby="tbl-sdk-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Lab 1 (from scratch)</th>
+<th><code>a2a-sdk</code> 1.3.0 (Lab 4)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>card</td>
+<td>a dict + a <code>/.well-known/agent.json</code> route</td>
+<td><code>AgentCard</code> + <code>create_agent_card_routes</code> (<code>agent-card.json</code>)</td>
+</tr>
+<tr class="even">
+<td>taking work</td>
+<td>a <code>/tasks/send</code> route + <code>asyncio.create_task</code></td>
+<td><code>DefaultRequestHandler</code> + <code>create_jsonrpc_routes</code> (method <code>SendMessage</code>)</td>
+</tr>
+<tr class="odd">
+<td>keeping tasks</td>
+<td>a <code>TASKS</code> dict</td>
+<td><code>InMemoryTaskStore</code> (or a database)</td>
+</tr>
+<tr class="even">
+<td>states</td>
+<td><code>set_state</code> + the 409 rule</td>
+<td><code>TaskUpdater</code> · final states can’t change · an error → <code>failed</code></td>
+</tr>
+<tr class="odd">
+<td>client</td>
+<td>our own polling until done</td>
+<td><code>create_client</code> reads the card, picks a binding, waits for the result</td>
+</tr>
+<tr class="even">
+<td><strong>the brain</strong></td>
+<td><code>decide</code> + <code>summarize</code></td>
+<td><strong>still ours</strong>, in <code>AgentExecutor.execute</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart LR
+  C["SDK client"] --&gt;|"JSON-RPC SendMessage"| H["DefaultRequestHandler"]
+  H --&gt; E["AgentExecutor&lt;br/&gt;(the same brain)"]
+  E --&gt; Q["EventQueue → TaskStore"]
+</pre>
+</div>
+<p></p><figcaption> Lab 4: the SDK does everything around the agent’s brain</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<blockquote class="blockquote">
+<p><strong>In Lab 4</strong> the same ResearchAgent with the same brain, on <code>a2a-sdk</code> 1.3.0 and spec 1.0. The card lives at <code>agent-card.json</code>, version 3.0.0, with camelCase fields such as <code>supportedInterfaces</code> (<code>protocolBinding: JSONRPC</code>, <code>protocolVersion: 1.0</code>). The out-of-scope task gets <code>TASK_STATE_REJECTED</code> — state names are now capitals with a prefix — and the SDK waits for a final state, or one that waits on us, before answering, so we don’t poll ourselves. Calling the old method name <code>message/send</code> gets <code>-32601 Method not found</code>: version skew in real life, which is why we pin the SDK version and state the spec version in the <code>A2A-Version</code> header. Lab 1’s tasks again: the clear one → <code>COMPLETED</code> with the same three papers · the ambiguous one → <code>INPUT_REQUIRED</code>, then <code>COMPLETED · same task: True</code>, with a history of three messages (our request, the agent’s question, our reply) · out of scope → <code>REJECTED</code>, and replying to it gets <code>UnsupportedOperationError … terminal state</code>: the rule we wrote ourselves as a 409 in Lab 1, the SDK enforces for us. The whole lab cost USD 0.00022.</p>
+</blockquote>
+</section>
+<section id="terms-in-this-episode" class="level2">
+<h2 class="anchored" data-anchor-id="terms-in-this-episode">Terms in this episode</h2>
+<div id="tbl-terms" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-terms-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;77.11: Terms used in EP16
+</figcaption>
+<div aria-describedby="tbl-terms-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Term</th>
+<th>What it is</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A2A</td>
+<td>an open standard for one agent to send work to another over HTTP, whoever built it</td>
+<td>our orchestrator asks the library’s ResearchAgent for papers</td>
+</tr>
+<tr class="even">
+<td>opaque execution</td>
+<td>the caller sees only the declared interface, never the internals</td>
+<td>we don’t know whether the ResearchAgent runs Gemini or rules</td>
+</tr>
+<tr class="odd">
+<td>Agent Card</td>
+<td>a JSON file at a fixed address: who the agent is, what it can do, how to authenticate, where to send tasks</td>
+<td>DataAnalysisAgent’s card lists <code>statistical-analysis</code> and <code>visualization</code></td>
+</tr>
+<tr class="even">
+<td>A2A skill</td>
+<td>one kind of task an agent advertises in its card (not EP14’s SKILL.md)</td>
+<td><code>literature-search</code></td>
+</tr>
+<tr class="odd">
+<td>task</td>
+<td>one piece of work, with an id and a state</td>
+<td><code>submitted → working → completed</code></td>
+</tr>
+<tr class="even">
+<td>input-required</td>
+<td>the task waits for more information from the caller, then continues on the same id</td>
+<td>“chat models or code models?”</td>
+</tr>
+<tr class="odd">
+<td>SSE</td>
+<td>one HTTP connection held open while the server sends events, each starting with <code>data:</code></td>
+<td>the 112-chunk review in Lab 2</td>
+</tr>
+<tr class="even">
+<td>artifact</td>
+<td>a task’s output, made of parts; streamed chunks are joined with <code>append</code></td>
+<td>the summary + a data part with the paper list</td>
+</tr>
+<tr class="odd">
+<td>push notification (webhook)</td>
+<td>the client leaves a URL; the agent POSTs status updates there</td>
+<td>the inbox gets <code>working</code>, <code>completed</code></td>
+</tr>
+<tr class="even">
+<td>part (Text / File / Data)</td>
+<td>the pieces of a message: natural language, a file, or JSON</td>
+<td>instructions + <code>already_read.csv</code> + <code>{"collection": "chat"}</code></td>
+</tr>
+<tr class="odd">
+<td>MIME type</td>
+<td>a label for what kind of file it is</td>
+<td><code>text/csv</code>, <code>application/x-bibtex</code></td>
+</tr>
+<tr class="even">
+<td>pub-sub</td>
+<td>subscribe to a channel; the sender doesn’t know who listens</td>
+<td>the <code>new-document-uploaded</code> channel</td>
+</tr>
+<tr class="odd">
+<td>agent registry</td>
+<td>a directory that stores and searches Agent Cards</td>
+<td>the registry in Lab 3</td>
+</tr>
+<tr class="even">
+<td>capability-based routing</td>
+<td>choosing the agent by what its card says, not a fixed URL</td>
+<td>skill <code>literature-search</code>, version 2.0.0 or later</td>
+</tr>
+<tr class="odd">
+<td>semantic versioning</td>
+<td><code>MAJOR.MINOR.PATCH</code>; MAJOR means old callers may break</td>
+<td>1.0.0 → 1.1.0 in Lab 2</td>
+</tr>
+<tr class="even">
+<td>correlation ID</td>
+<td>one id attached to every task of a workflow</td>
+<td>workflow <code>ac68a87c</code></td>
+</tr>
+<tr class="odd">
+<td>JWT</td>
+<td>a signed token saying who is calling, who issued it, when it expires and what it may do</td>
+<td>a forged one → 401</td>
+</tr>
+<tr class="even">
+<td>authorization scope</td>
+<td>a permission the caller’s token must hold before the agent does that kind of work</td>
+<td>no <code>literature:search</code> → rejected</td>
+</tr>
+<tr class="odd">
+<td>audit trail</td>
+<td>a log of every A2A call: who, which task, which token, when, how it ended</td>
+<td><code>reporting-agent rejected insufficient_scope</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</section>
+<section id="lab" class="level2">
+<h2 class="anchored" data-anchor-id="lab">Lab</h2>
+<div id="tbl-labs" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-labs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;77.12: EP16 notebooks (every lab has its own setup)
+</figcaption>
+<div aria-describedby="tbl-labs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Lab</th>
+<th>📖 On this site</th>
+<th>✏️ Starter</th>
+<th>✅ Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Lab 1 — An A2A server and client from scratch</td>
+<td><a href="../../ch23/ep16-a2a-protocol/ep16-lab1-a2a-server.html">answers + outputs</a></td>
+<td><a href="https://colab.research.google.com/github/VRU-AI-SWU/agentic-ai-students/blob/main/ep16-a2a-protocol/ep16-lab1-a2a-server.en.student.ipynb">Colab</a></td>
+<td><a href="https://colab.research.google.com/github/VRU-AI-SWU/agentic-ai-students/blob/main/ep16-a2a-protocol/ep16-lab1-a2a-server.en.ipynb">Colab</a></td>
+</tr>
+<tr class="even">
+<td>Lab 2 — Streaming, push and file parts</td>
+<td><a href="../../ch23/ep16-a2a-protocol/ep16-lab2-streaming.html">answers + outputs</a></td>
+<td><a href="https://colab.research.google.com/github/VRU-AI-SWU/agentic-ai-students/blob/main/ep16-a2a-protocol/ep16-lab2-streaming.en.student.ipynb">Colab</a></td>
+<td><a href="https://colab.research.google.com/github/VRU-AI-SWU/agentic-ai-students/blob/main/ep16-a2a-protocol/ep16-lab2-streaming.en.ipynb">Colab</a></td>
+</tr>
+<tr class="odd">
+<td>Lab 3 — A research workflow: registry, MCP, scopes and audit</td>
+<td><a href="../../ch23/ep16-a2a-protocol/ep16-lab3-research-workflow.html">answers + outputs</a></td>
+<td><a href="https://colab.research.google.com/github/VRU-AI-SWU/agentic-ai-students/blob/main/ep16-a2a-protocol/ep16-lab3-research-workflow.en.student.ipynb">Colab</a></td>
+<td><a href="https://colab.research.google.com/github/VRU-AI-SWU/agentic-ai-students/blob/main/ep16-a2a-protocol/ep16-lab3-research-workflow.en.ipynb">Colab</a></td>
+</tr>
+<tr class="even">
+<td>Lab 4 — The same ResearchAgent with the official SDK, <code>a2a-sdk</code></td>
+<td><a href="../../ch23/ep16-a2a-protocol/ep16-lab4-a2a-sdk.html">answers + outputs</a></td>
+<td><a href="https://colab.research.google.com/github/VRU-AI-SWU/agentic-ai-students/blob/main/ep16-a2a-protocol/ep16-lab4-a2a-sdk.en.student.ipynb">Colab</a></td>
+<td><a href="https://colab.research.google.com/github/VRU-AI-SWU/agentic-ai-students/blob/main/ep16-a2a-protocol/ep16-lab4-a2a-sdk.en.ipynb">Colab</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Every model output in the videos comes from a real run. The paper records are teaching data (real arXiv ids, titles, first authors and years; one-line summaries written for the lab); the user profile and the stranger agent FastResearch in Lab 3 were written for the lab. Endpoint names in Labs 1–3 follow the book (<code>/.well-known/agent.json</code>, <code>/tasks/send</code>); the current spec’s names are in Lab 4. Your own runs may differ — especially the times, the number of stream chunks, the wording of the agent’s question back, and the workflow and span ids.</p>
+</section>
+<section id="review-questions" class="level2">
+<h2 class="anchored" data-anchor-id="review-questions">Review questions</h2>
+<ol type="1">
+<li>In A2A the orchestrator doesn’t know which model the ResearchAgent runs. Is that a strength or a weakness — and what in the card lets us send it work without knowing?</li>
+<li>Why does Lab 1’s <code>/tasks/send</code> route answer <code>submitted</code> before doing any work, and what would we lose if it answered only when finished?</li>
+<li>How does <code>input-required</code> differ from <code>failed</code> and <code>rejected</code>, and why must Lab 1’s <code>wait</code> stop polling by itself when it sees it?</li>
+<li>Give one task each that suits polling, streaming and push. Why must the webhook check a token?</li>
+<li>In Lab 2, why send the list of papers already read as a CSV file and a data part rather than one long sentence?</li>
+<li>In Lab 3, FastResearch claims version 9.0.0 and hides an instruction in its card. What kept it out — and what would happen if the registry trusted a card the sender attached?</li>
+<li>How do correlation IDs and spans help when one sub-task gives a wrong answer? Should the audit log take the caller’s name from the message or from the token, and why?</li>
+<li>To connect “a sales database” and “another company’s analyst agent” to your system, which would use MCP and which A2A (<a href="#tbl-mcp" class="quarto-xref">Table&nbsp;<span>77.8</span></a>)?</li>
+<li>In Lab 4, <code>message/send</code> got <code>-32601</code>. What does that say about updating a multi-agent system, and how should we guard against it?</li>
+</ol>
+</section>
+<section id="further-reading" class="level2">
+<h2 class="anchored" data-anchor-id="further-reading">Further reading</h2>
+<ul>
+<li><strong>The book:</strong> ch.23 Agent-to-Agent Communication (A2A) <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026</a>)</span></li>
+<li><strong>Structured output and JSON schemas:</strong> <a href="../../ch01/ep02-prompt-structured-output/index.html">EP02</a></li>
+<li><strong>Context as a limited budget, and summaries:</strong> <a href="../../ch18/ep07-context-management/index.html">EP07</a></li>
+<li><strong>MCP — JSON-RPC, host, client, server, and prompt injection through tools:</strong> <a href="../../ch21/ep13-mcp/index.html">EP13</a></li>
+<li><strong>A team of agents in one program — supervisor, Contract Net, blackboard, voting:</strong> <a href="../../ch24/ep15-multi-agent-systems/index.html">EP15</a></li>
+<li><strong>Next:</strong> EP17, evaluating agents — how do we know an agent really got better?</li>
+</ul>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-roitman2026hitchhiker" class="csl-entry" role="listitem">
+Roitman, Haggai. 2026. <em>The Hitchhiker’s Guide to Agentic AI: From Foundations to Systems</em>. <a href="https://doi.org/10.48550/arXiv.2606.24937">https://doi.org/10.48550/arXiv.2606.24937</a>.
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<!-- Language switch: the Thai book is at the site root, the English book at /en/ with the same page paths. -->
+<style>
+  .lang-switch { display: inline-block; margin: .4rem 0 .2rem; padding: .15rem .6rem; border: 1px solid var(--bs-border-color, #dee2e6);
+                 border-radius: 999px; font-size: .85rem; text-decoration: none; }
+  .lang-switch:hover { background: var(--bs-tertiary-bg, #f1f3f5); }
+</style>
+<script>
+(function () {
+  var lib = document.querySelector('script[src*="site_libs/"], link[href*="site_libs/"]');
+  if (!lib) return;
+  var root = (lib.src || lib.href).split('site_libs/')[0];          // …/agentic-ai-students/  or  …/en/
+  var isEn = /\/en\/$/.test(root);
+  var page = location.href.split('#')[0].slice(root.length);        // ch19/19-1-workflow-patterns/index.html
+  var other = isEn ? root.replace(/en\/$/, '') + page : root + 'en/' + page;
+  var a = document.createElement('a');
+  a.className = 'lang-switch';
+  a.href = other;
+  a.lang = isEn ? 'th' : 'en';
+  a.textContent = isEn ? '🇹🇭 ภาษาไทย' : '🇬🇧 English';
+  var spot = document.querySelector('.sidebar-header') || document.querySelector('#title-block-header') || document.body;
+  spot.appendChild(a);
+  // A page that exists in one language only (e.g. the Thai coding demo) → link to the other book's home.
+  fetch(other, { method: 'HEAD' }).then(function (r) {
+    if (!r.ok) a.href = isEn ? root.replace(/en\/$/, '') : root + 'en/';
+  }).catch(function () {});
+})();
+</script>
+<script>
+// Lab walkthrough pages are hidden in the sidebar (home.css): mark their EP's entry as the current page instead.
+(function () {
+  var cur = document.querySelector('#quarto-sidebar a.sidebar-link.active');
+  if (!cur || !/-lab\d/.test(cur.getAttribute('href') || '')) return;
+  var dir = cur.href.replace(/[^/]*$/, '');
+  document.querySelectorAll('#quarto-sidebar a.sidebar-link').forEach(function (a) {
+    if (a.href === dir + 'index.html') a.classList.add('active');
+  });
+})();
+</script>
+<!-- Diagrams on phones (both books, every page). A left-to-right mermaid flow squeezed into a 375 px screen shrank its
+     text to 3.5–9.5 px (EP04's chain, EP05's DAG plan, 2026-11-22). Below 768 px:
+     1. before Quarto draws the diagrams (it reads each pre.mermaid-js on window load), turn LR / RL flows top-to-bottom,
+        so they fit the width and read by scrolling down like the page;
+     2. after drawing, any diagram whose text is still under 11 px keeps an 11 px size and scrolls sideways in its box. -->
+<style>
+  @media (max-width: 767.98px) {
+    .phone-diagram-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .phone-diagram-scroll > svg.mermaid-js { max-width: none !important; }
+  }
+</style>
+<script>
+(function () {
+  if (!window.matchMedia('(max-width: 767.98px)').matches) return;
+  document.querySelectorAll('pre.mermaid-js').forEach(function (pre) {
+    pre.textContent = pre.textContent
+      .replace(/^(\s*(?:flowchart|graph)\s+)(LR|RL)\b/m, '$1TD')
+      .replace(/^(\s*direction\s+)(LR|RL)\b/gm, '$1TB');
+  });
+  var MIN = 11;
+  function fit() {
+    document.querySelectorAll('svg.mermaid-js').forEach(function (svg) {
+      var vb = svg.viewBox && svg.viewBox.baseVal, w = svg.getBoundingClientRect().width;
+      var label = svg.querySelector('.nodeLabel');
+      if (!vb || !vb.width || !w || !label) return;
+      var size = parseFloat(getComputedStyle(label).fontSize) * w / vb.width;
+      if (size >= MIN) return;
+      svg.parentElement.classList.add('phone-diagram-scroll');
+      svg.style.width = Math.ceil(w * MIN / size) + 'px';
+    });
+  }
+  window.addEventListener('load', function () {
+    var n = 0, t = setInterval(function () {           // Quarto renders asynchronously after load
+      if (!document.querySelector('pre.mermaid-js') || ++n > 40) { clearInterval(t); fit(); }
+    }, 250);
+  });
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../../ch24/ep15-multi-agent-systems/ep15-lab4-langgraph-team.html" class="pagination-link" aria-label="Lab 4 — The same team with LangGraph: supervisor graph and swarm">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">Lab 4 — The same team with LangGraph: supervisor graph and swarm</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../../ch23/ep16-a2a-protocol/ep16-lab1-a2a-server.html" class="pagination-link" aria-label="Lab 1 — An A2A server and client from scratch">
+        <span class="nav-page-text"><span class="chapter-title">Lab 1 — An A2A server and client from scratch</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
