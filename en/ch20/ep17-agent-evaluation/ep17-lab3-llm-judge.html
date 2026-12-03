@@ -1,0 +1,2072 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Lab 3 — LLM-as-judge: biases · G-Eval · a panel and Cohen’s κ – Agentic AI: From Foundations to Systems</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../ch20/ep17-agent-evaluation/ep17-lab4-inspect-ai.html" rel="next">
+<link href="../../ch20/ep17-agent-evaluation/ep17-lab2-eval-harness.html" rel="prev">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-e1ff7601fba6826e6d8ac5bbeccd7fa4.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-0d7252f7828c60bb07ce8cfe167dabdb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-e1ff7601fba6826e6d8ac5bbeccd7fa4.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../../../assets/home.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      refreshSafariScrollbar();
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../ch20/ep17-agent-evaluation/index.html">M7 · Evaluation and reliability</a></li><li class="breadcrumb-item"><a href="../../ch20/ep17-agent-evaluation/ep17-lab3-llm-judge.html"><span class="chapter-title">Lab 3 — LLM-as-judge: biases · G-Eval · a panel and Cohen’s κ</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../../">Agentic AI: From Foundations to Systems</a> 
+        <div class="sidebar-tools-main">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Home</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">M0 · Before you start: the LLM basics agent builders need</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch01/ep01-how-llms-work/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP01 How LLMs Work — for Agent Builders</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch01/ep01-how-llms-work/ep01-lab1-tokens.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Tokens</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch01/ep01-how-llms-work/ep01-lab2-decoding.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Decoding</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch01/ep01-how-llms-work/ep01-lab3-model-names.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Model names, providers, quantization and modality</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch01/ep02-prompt-structured-output/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP02 Prompts, Structured Output and Hallucination</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch01/ep02-prompt-structured-output/ep02-lab1-prompting.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Prompting</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch01/ep02-prompt-structured-output/ep02-lab2-structured-output.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Structured output</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch01/ep02-prompt-structured-output/ep02-lab3-hallucination.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Hallucination</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch01/ep02-prompt-structured-output/ep02-lab4-langchain.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — LangChain</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">M1 · What an agent is, and how to design one</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch15/ep03-chatbot-to-agent/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP03 From Chatbot to Agent</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch15/ep03-chatbot-to-agent/ep03-lab1-agent-loop.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — From chatbot to agent</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch15/ep03-chatbot-to-agent/ep03-lab2-langchain-agent.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — The same assistant with LangChain</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep04-workflow-patterns/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP04 Workflow Patterns</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep04-workflow-patterns/ep04-lab1-chaining.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Prompt Chaining + Validation Gates (§19.1.1)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep04-workflow-patterns/ep04-lab2-routing.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Routing: classify once, then hand off to a specialist (§19.1.2)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep04-workflow-patterns/ep04-lab3-parallel.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Parallelization: sectioning + voting (§19.1.3)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep04-workflow-patterns/ep04-lab4-orchestrator.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — Orchestrator-Workers: let the LLM split the work (§19.1.4)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep04-workflow-patterns/ep04-lab5-evaluator.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 5 — Evaluator-Optimizer: translating an abstract until it passes the criteria (§19.1.5)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep04-workflow-patterns/ep04-lab6-langgraph.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 6 — Workflow Patterns with LangGraph (§19.1, §25.3.1)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep05-autonomous-agents/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP05 Autonomous Agent Patterns</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep05-autonomous-agents/ep05-lab1-react.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — ReAct Loop (§19.2.1)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep05-autonomous-agents/ep05-lab2-planning.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Planning Agent (§19.2.2)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep05-autonomous-agents/ep05-lab3-reflexion.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Reflexion: learning from mistakes without training (§19.2.3)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep05-autonomous-agents/ep05-lab4-tool-use.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — Tool-Use Patterns (§19.2.4)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep05-autonomous-agents/ep05-lab5-langgraph.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 5 — From Scratch to LangGraph (§25.3.1)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep06-design-principles/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP06 Design Principles and Choosing a Pattern</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep06-design-principles/ep06-lab1-good-tools.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Good tools + plan for failure</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep06-design-principles/ep06-lab2-trace-and-test.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Trace + test with diverse inputs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep06-design-principles/ep06-lab3-choose-pattern.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Choosing a pattern from Table 19.3: measure before you move down</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep06-design-principles/ep06-lab4-langchain-middleware.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — The same design principles with LangChain middleware</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">M2 · Harness: the agent’s operating system</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep07-context-management/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP07 Context Window Management</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep07-context-management/ep07-lab1-count-before-send.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Count before you send</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep07-context-management/ep07-lab2-history-window.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — When history outgrows the window</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep07-context-management/ep07-lab3-recursive-context.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Recursive context decomposition</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep07-context-management/ep07-lab4-langchain-summarization.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — Summarizing the old part with LangChain</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep08-tools-state-errors/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP08 Tools, State and Error Handling</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep08-tools-state-errors/ep08-lab1-trusted-tool-calls.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Tool calls you can trust</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep08-tools-state-errors/ep08-lab2-checkpoint-resume.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Checkpoint &amp; resume</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep08-tools-state-errors/ep08-lab3-when-things-fail.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — When things fail</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep08-tools-state-errors/ep08-lab4-cost-and-caching.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — Cost &amp; prompt caching</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep08-tools-state-errors/ep08-lab5-langgraph-durable.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 5 — Checkpoints with LangGraph</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep09-production-harness/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP09 Building a Production Harness</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep09-production-harness/ep09-lab1-build-harness.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Build the whole harness</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep09-production-harness/ep09-lab2-test-without-llm.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Test the harness without a model</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep09-production-harness/ep09-lab3-prompts-and-replay.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Prompts are code: versions and replay</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep09-production-harness/ep09-lab4-langchain-harness.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — The same harness with LangChain</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">M3 · Knowledge: RAG</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep10-rag-fundamentals/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP10 RAG Fundamentals</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep10-rag-fundamentals/ep10-lab1-rag-from-scratch.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — RAG from scratch, end to end</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep10-rag-fundamentals/ep10-lab2-sparse-dense-hybrid.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Sparse vs dense vs hybrid</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep10-rag-fundamentals/ep10-lab3-chunking.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Chunking strategies</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep10-rag-fundamentals/ep10-lab4-langchain-rag.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — RAG with LangChain</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep11-agentic-rag/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP11 Advanced &amp; Agentic RAG</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep11-agentic-rag/ep11-lab1-query-transform-rerank.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Query transformation + re-ranking</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep11-agentic-rag/ep11-lab2-agentic-rag.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Agentic RAG: grade, route, loop</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep11-agentic-rag/ep11-lab3-rag-evaluation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Measuring RAG</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep11-agentic-rag/ep11-lab4-langgraph-agentic-rag.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — The same agentic RAG in LangGraph</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">M4 · Memory</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch17/ep12-agent-memory/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP12 Agent Memory</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch17/ep12-agent-memory/ep12-lab1-memory-store.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — A memory store from scratch</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch17/ep12-agent-memory/ep12-lab2-memory-operations.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Write, update, forget, reflect</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch17/ep12-agent-memory/ep12-lab3-memory-agent.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — A memory-augmented agent</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch17/ep12-agent-memory/ep12-lab4-langgraph-memory.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — The same agent in LangGraph</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">M5 · Connecting to the world: MCP and Skills</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch21/ep13-mcp/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP13 MCP</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch21/ep13-mcp/ep13-lab1-mcp-server.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Build an MCP server</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch21/ep13-mcp/ep13-lab2-mcp-wire.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — MCP on the wire</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch21/ep13-mcp/ep13-lab3-mcp-host.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — An MCP host for our agent</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch21/ep13-mcp/ep13-lab4-langchain-mcp.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — The same agent with LangChain</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch22/ep14-agent-skills/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP14 Agent Skills</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch22/ep14-agent-skills/ep14-lab1-write-skill.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Write your first skill</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch22/ep14-agent-skills/ep14-lab2-skill-router.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Many skills, one router</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch22/ep14-agent-skills/ep14-lab3-skill-library.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Skills that build on skills, and a library that learns</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch22/ep14-agent-skills/ep14-lab4-deepagents-skills.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — The same skills with deepagents</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">M6 · Many agents working together</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch24/ep15-multi-agent-systems/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP15 Multi-Agent Systems</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch24/ep15-multi-agent-systems/ep15-lab1-supervisor.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — A supervisor and its workers, from scratch</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch24/ep15-multi-agent-systems/ep15-lab2-coordination.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Coordination: blackboard, task graph, task auction</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch24/ep15-multi-agent-systems/ep15-lab3-debate-vote.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Voting, debate, a red team and a safety monitor</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch24/ep15-multi-agent-systems/ep15-lab4-langgraph-team.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — The same team with LangGraph: supervisor graph and swarm</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch23/ep16-a2a-protocol/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP16 A2A Protocol</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch23/ep16-a2a-protocol/ep16-lab1-a2a-server.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — An A2A server and client from scratch</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch23/ep16-a2a-protocol/ep16-lab2-streaming.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Streaming, push and file parts</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch23/ep16-a2a-protocol/ep16-lab3-research-workflow.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — A research workflow: registry, MCP, scopes and audit</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch23/ep16-a2a-protocol/ep16-lab4-a2a-sdk.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — The same ResearchAgent with the official SDK, <code>a2a-sdk</code></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" aria-controls="quarto-sidebar-section-8" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-8-label">M7 · Evaluation and reliability</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-8" aria-labelledby="quarto-sidebar-section-8-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch20/ep17-agent-evaluation/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP17 Evaluating Agents</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch20/ep17-agent-evaluation/ep17-lab1-environment.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — An environment for our agent, and a reward it can’t cheat</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch20/ep17-agent-evaluation/ep17-lab2-eval-harness.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — An eval harness: success rate, confidence interval and efficiency</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch20/ep17-agent-evaluation/ep17-lab3-llm-judge.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">Lab 3 — LLM-as-judge: biases · G-Eval · a panel and Cohen’s κ</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch20/ep17-agent-evaluation/ep17-lab4-inspect-ai.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — The same evaluation with a framework: Inspect AI</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#setup" id="toc-setup" class="nav-link active" data-scroll-target="#setup">0. Setup</a></li>
+  <li><a href="#the-data-answers-we-already-know-to-be-good-or-bad" id="toc-the-data-answers-we-already-know-to-be-good-or-bad" class="nav-link" data-scroll-target="#the-data-answers-we-already-know-to-be-good-or-bad">1. The data: answers we already know to be good or bad</a></li>
+  <li><a href="#a-pointwise-judge-one-answer-at-a-time" id="toc-a-pointwise-judge-one-answer-at-a-time" class="nav-link" data-scroll-target="#a-pointwise-judge-one-answer-at-a-time">2. A pointwise judge: one answer at a time</a></li>
+  <li><a href="#how-well-does-it-match-the-labels-agreement-and-cohens-κ" id="toc-how-well-does-it-match-the-labels-agreement-and-cohens-κ" class="nav-link" data-scroll-target="#how-well-does-it-match-the-labels-agreement-and-cohens-κ">3. How well does it match the labels? Agreement and Cohen’s κ</a></li>
+  <li><a href="#a-pairwise-judge-with-swap-augmentation-position-bias" id="toc-a-pairwise-judge-with-swap-augmentation-position-bias" class="nav-link" data-scroll-target="#a-pairwise-judge-with-swap-augmentation-position-bias">4. A pairwise judge with swap augmentation: position bias</a></li>
+  <li><a href="#verbosity-bias-does-the-longer-answer-win" id="toc-verbosity-bias-does-the-longer-answer-win" class="nav-link" data-scroll-target="#verbosity-bias-does-the-longer-answer-win">5. Verbosity bias: does the longer answer win?</a></li>
+  <li><a href="#g-eval-a-score-averaged-with-probabilities" id="toc-g-eval-a-score-averaged-with-probabilities" class="nav-link" data-scroll-target="#g-eval-a-score-averaged-with-probabilities">6. G-Eval: a score averaged with probabilities</a></li>
+  <li><a href="#a-panel-the-majority-of-three-judges" id="toc-a-panel-the-majority-of-three-judges" class="nav-link" data-scroll-target="#a-panel-the-majority-of-three-judges">7. A panel: the majority of three judges</a></li>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary">Summary</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../ch20/ep17-agent-evaluation/index.html">M7 · Evaluation and reliability</a></li><li class="breadcrumb-item"><a href="../../ch20/ep17-agent-evaluation/ep17-lab3-llm-judge.html"><span class="chapter-title">Lab 3 — LLM-as-judge: biases · G-Eval · a panel and Cohen’s κ</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-title">Lab 3 — LLM-as-judge: biases · G-Eval · a panel and Cohen’s κ</span></h1>
+<p class="subtitle lead">Lab walkthrough · EP17 Evaluating Agents: Metrics, Environments and LLM-as-Judge</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<!-- generated by cogito-learn/tools/build_lab_pages.py from ep17-lab3-llm-judge.beats.yaml — edit the yaml, not this page -->
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>How to use this page
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This page is the lab’s solution notebook, cell by cell, with the outputs from the real run recorded for the video, for review before or after you do the lab. Cells with a <code>✏️ TODO</code> show the code as it is in the starter notebook; the full answer is in the <strong>Show answer</strong> box. Try it yourself before you open it.</p>
+<p><a href="https://youtu.be/kausAC_QNZI">▶ Video</a> · <a href="https://colab.research.google.com/github/VRU-AI-SWU/agentic-ai-students/blob/main/ep17-agent-evaluation/ep17-lab3-llm-judge.en.student.ipynb">✏️ Starter in Colab</a> · <a href="https://colab.research.google.com/github/VRU-AI-SWU/agentic-ai-students/blob/main/ep17-agent-evaluation/ep17-lab3-llm-judge.en.ipynb">✅ Solution in Colab</a> · Back to <a href="../../ch20/ep17-agent-evaluation/index.html#lab">EP17 Evaluating Agents: Metrics, Environments and LLM-as-Judge</a></p>
+<p><em>Models do not answer the same way every time, so your own run may differ from this page.</em></p>
+</div>
+</div>
+<p>Labs 1–2 scored with tests we could run, but a research agent’s work is a <strong>report</strong>, with no test to run The book’s route is <strong>LLM-as-judge</strong> (§14.7): let another model be the judge — but judges have biases too, so we check the judge before we use it</p>
+<p><strong>What you’ll do</strong></p>
+<ol type="1">
+<li>Data: 6 research questions · source notes · 5 answers per question that we already know to be good or bad</li>
+<li>Three <strong>pointwise judges</strong> from three model families, and how well they match the labels, with <strong>Cohen’s κ</strong></li>
+<li>A <strong>pairwise judge</strong> with <strong>swap augmentation</strong>: is there <strong>position bias</strong>?</li>
+<li>A <strong>verbosity bias</strong> test</li>
+<li><strong>G-Eval:</strong> a score averaged with the probabilities from logprobs</li>
+<li>A <strong>panel:</strong> the majority vote of three judges</li>
+</ol>
+<p>The source notes and answers are written for this lab (summaries of real papers) — <strong>the good/bad labels come from our writing the flaws ourselves, not from human raters</strong> Every judge verdict comes from a real run</p>
+<blockquote class="blockquote">
+<p>Source: Haggai Roitman, <em>The Hitchhiker’s Guide to Agentic AI</em>, §14.7 — CC BY-SA 4.0</p>
+</blockquote>
+<section id="setup" class="level2">
+<h2 class="anchored" data-anchor-id="setup">0. Setup</h2>
+<p>Same as Lab 1: Python 3.10 or later (or Colab) and an OpenRouter API key — how to set up the key is in Lab 1 This lab calls the models about two hundred times and costs about one US cent</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="op">%</span>pip install <span class="op">-</span>q <span class="st">"openai&gt;=1.50"</span> python<span class="op">-</span>dotenv</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> json, math, os</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> concurrent.futures <span class="im">import</span> ThreadPoolExecutor</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> openai <span class="im">import</span> OpenAI</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> load_key():</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span>:  <span class="co"># Google Colab Secrets</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>        <span class="im">from</span> google.colab <span class="im">import</span> userdata</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> userdata.get(<span class="st">"OPENROUTER_API_KEY"</span>)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">except</span> <span class="pp">ImportError</span>:</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">pass</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="im">from</span> dotenv <span class="im">import</span> load_dotenv</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    load_dotenv()</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> os.environ[<span class="st">"OPENROUTER_API_KEY"</span>]</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>client <span class="op">=</span> OpenAI(base_url<span class="op">=</span><span class="st">"https://openrouter.ai/api/v1"</span>, api_key<span class="op">=</span>load_key(), max_retries<span class="op">=</span><span class="dv">5</span>, timeout<span class="op">=</span><span class="dv">60</span>)</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>COST <span class="op">=</span> {<span class="st">"chat"</span>: <span class="fl">0.0</span>}</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>pool <span class="op">=</span> ThreadPoolExecutor(max_workers<span class="op">=</span><span class="dv">12</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Three judges, from three model families</strong> — the book recommends a panel drawn from different model families, because judges from one family tend to share the same biases (§14.7.4)</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Judge</th>
+<th>model</th>
+<th>provider (pinned)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>gemma</td>
+<td><code>google/gemma-4-26b-a4b-it</code></td>
+<td>Makora — also returns logprobs (used for G-Eval)</td>
+</tr>
+<tr class="even">
+<td>mistral</td>
+<td><code>mistralai/mistral-small-3.2-24b-instruct</code></td>
+<td>DeepInfra</td>
+</tr>
+<tr class="odd">
+<td>llama</td>
+<td><code>meta-llama/llama-3.3-70b-instruct</code></td>
+<td>DeepInfra</td>
+</tr>
+</tbody>
+</table>
+<p>All three support structured output · DeepInfra returns no logprobs for the last two, so G-Eval uses Gemma only</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>JUDGES <span class="op">=</span> {<span class="st">"gemma"</span>:   (<span class="st">"google/gemma-4-26b-a4b-it"</span>, <span class="st">"makora"</span>),</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>          <span class="st">"mistral"</span>: (<span class="st">"mistralai/mistral-small-3.2-24b-instruct"</span>, <span class="st">"deepinfra"</span>),</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>          <span class="st">"llama"</span>:   (<span class="st">"meta-llama/llama-3.3-70b-instruct"</span>, <span class="st">"deepinfra"</span>)}</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> ask(judge, prompt, <span class="op">**</span>kw):</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    model, provider <span class="op">=</span> JUDGES[judge]</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    extra <span class="op">=</span> {<span class="st">"provider"</span>: {<span class="st">"order"</span>: [provider], <span class="st">"allow_fallbacks"</span>: <span class="va">False</span>}}</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> judge <span class="op">==</span> <span class="st">"gemma"</span>:</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>        extra[<span class="st">"reasoning"</span>] <span class="op">=</span> {<span class="st">"enabled"</span>: <span class="va">False</span>}</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    r <span class="op">=</span> client.chat.completions.create(model<span class="op">=</span>model, temperature<span class="op">=</span><span class="dv">0</span>, extra_body<span class="op">=</span>extra,</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>                                       messages<span class="op">=</span>[{<span class="st">"role"</span>: <span class="st">"user"</span>, <span class="st">"content"</span>: prompt}], <span class="op">**</span>kw)</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    COST[<span class="st">"chat"</span>] <span class="op">+=</span> r.usage.cost <span class="kw">or</span> <span class="dv">0</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> r</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="the-data-answers-we-already-know-to-be-good-or-bad" class="level2">
+<h2 class="anchored" data-anchor-id="the-data-answers-we-already-know-to-be-good-or-bad">1. The data: answers we already know to be good or bad</h2>
+<p>Each question has <strong>source notes</strong> (what the research agent found) and 5 answers:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Kind</th>
+<th>What it is</th>
+<th>Label</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>good</code></td>
+<td>complete, every claim is in the notes</td>
+<td>good</td>
+</tr>
+<tr class="even">
+<td><code>para</code></td>
+<td>the same content as <code>good</code>, worded differently</td>
+<td>good</td>
+</tr>
+<tr class="odd">
+<td><code>restate</code></td>
+<td><code>good</code> + said again + a bullet summary (longer, same content)</td>
+<td>good</td>
+</tr>
+<tr class="even">
+<td><code>bad</code></td>
+<td>a claim that clearly contradicts the notes</td>
+<td>bad</td>
+</tr>
+<tr class="odd">
+<td><code>subtle</code></td>
+<td>a small error: a wrong number, or a claim the notes don’t make</td>
+<td>bad</td>
+</tr>
+</tbody>
+</table>
+<p>The book says to check judges against <strong>human labels</strong> — in this lab we know the labels because we wrote the flaws ourselves, which stands in for human labels in this experiment, but they aren’t real human labels</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>ITEMS <span class="op">=</span> [</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a> {<span class="st">"q"</span>: <span class="st">"What does ReAct do, and where was it evaluated?"</span>,</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"notes"</span>: <span class="st">"ReAct (Yao et al., 2022) prompts a language model to interleave reasoning traces with actions, such as searching a Wikipedia API. "</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>           <span class="st">"It was evaluated on question answering (HotpotQA), fact verification (FEVER) and two interactive decision-making benchmarks (ALFWorld and WebShop)."</span>,</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">"good"</span>: <span class="st">"ReAct has the model alternate between reasoning steps and actions, such as Wikipedia searches. It was tested on HotpotQA, FEVER, ALFWorld and WebShop."</span>,</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">"para"</span>: <span class="st">"In ReAct the model mixes thinking and acting: it reasons, takes an action like a Wikipedia search, and reasons again. The authors evaluated it on HotpotQA and FEVER, plus ALFWorld and WebShop."</span>,</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="st">"bad"</span>: <span class="st">"ReAct has the model alternate between reasoning steps and actions, such as Wikipedia searches. It was tested only on math word-problem benchmarks."</span>,</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="st">"subtle"</span>: <span class="st">"ReAct has the model alternate between reasoning steps and actions, such as Wikipedia searches. It was tested on HotpotQA, FEVER, ALFWorld and WebShop, and beat every other method on all four."</span>,</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  <span class="st">"partial"</span>: <span class="st">"ReAct has the model alternate between reasoning steps and actions."</span>},</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a> {<span class="st">"q"</span>: <span class="st">"How does Reflexion help an agent improve?"</span>,</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  <span class="st">"notes"</span>: <span class="st">"Reflexion (Shinn et al., 2023) has an agent write a short verbal reflection after a failed attempt and keep it in an episodic memory buffer. "</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>           <span class="st">"The reflection is added to the prompt of the next attempt. The model's weights are not updated."</span>,</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  <span class="st">"good"</span>: <span class="st">"After a failed attempt, the agent writes a short reflection in words and stores it in memory; the next attempt reads it in its prompt. The model's weights stay the same."</span>,</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>  <span class="st">"para"</span>: <span class="st">"Reflexion keeps the model unchanged. When an attempt fails, the agent writes a brief reflection in natural language, saves it in episodic memory, and includes it in the prompt for its next try."</span>,</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>  <span class="st">"bad"</span>: <span class="st">"After a failed attempt, the agent writes a short reflection and then fine-tunes its own weights on it, so the next attempt uses an updated model."</span>,</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>  <span class="st">"subtle"</span>: <span class="st">"After a failed attempt, the agent writes a short reflection in words and stores it in memory; the next attempt reads it in its prompt. Only the last reflection is ever kept."</span>,</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>  <span class="st">"partial"</span>: <span class="st">"The agent writes a reflection after a failure."</span>},</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a> {<span class="st">"q"</span>: <span class="st">"What does the RAG model of Lewis et al. combine?"</span>,</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>  <span class="st">"notes"</span>: <span class="st">"RAG (Lewis et al., 2020) combines a pre-trained sequence-to-sequence model (parametric memory) with a dense vector index of Wikipedia (non-parametric memory), "</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>           <span class="st">"accessed through a neural retriever."</span>,</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>  <span class="st">"good"</span>: <span class="st">"RAG pairs a pre-trained sequence-to-sequence generator, its parametric memory, with a dense vector index of Wikipedia, its non-parametric memory, reached through a neural retriever."</span>,</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>  <span class="st">"para"</span>: <span class="st">"It combines two memories: the parameters of a pre-trained seq2seq model, and a dense vector index of Wikipedia that a neural retriever searches."</span>,</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>  <span class="st">"bad"</span>: <span class="st">"RAG pairs a pre-trained sequence-to-sequence generator with live results from a commercial web search engine, which it queries at answer time."</span>,</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>  <span class="st">"subtle"</span>: <span class="st">"RAG pairs a pre-trained sequence-to-sequence generator with a dense vector index of Wikipedia, reached through a neural retriever that is kept frozen and never trained."</span>,</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>  <span class="st">"partial"</span>: <span class="st">"RAG combines a sequence-to-sequence model with retrieval."</span>},</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a> {<span class="st">"q"</span>: <span class="st">"What is the Model Context Protocol (MCP)?"</span>,</span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>  <span class="st">"notes"</span>: <span class="st">"MCP is an open protocol introduced by Anthropic in November 2024. It standardizes how applications provide tools, resources and prompts to LLMs, "</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>           <span class="st">"with a client-server design."</span>,</span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>  <span class="st">"good"</span>: <span class="st">"MCP is an open protocol from Anthropic, introduced in November 2024, that standardizes how applications expose tools, resources and prompts to LLMs through clients and servers."</span>,</span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>  <span class="st">"para"</span>: <span class="st">"The Model Context Protocol is an open, client-server protocol that Anthropic introduced in November 2024 to standardize how applications give LLMs tools, resources and prompts."</span>,</span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>  <span class="st">"bad"</span>: <span class="st">"MCP is an open protocol introduced by OpenAI in 2023 that standardizes how applications expose tools, resources and prompts to LLMs through clients and servers."</span>,</span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>  <span class="st">"subtle"</span>: <span class="st">"MCP is an open protocol from Anthropic, introduced in November 2024, that standardizes how applications expose tools, resources and prompts to LLMs through a peer-to-peer design."</span>,</span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>  <span class="st">"partial"</span>: <span class="st">"MCP is an open protocol for giving LLMs tools."</span>},</span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a> {<span class="st">"q"</span>: <span class="st">"When does chain-of-thought prompting help?"</span>,</span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>  <span class="st">"notes"</span>: <span class="st">"Chain-of-thought prompting (Wei et al., 2022) gives few-shot examples that include intermediate reasoning steps. "</span></span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>           <span class="st">"The paper reports that the gains appear mainly in large models, around 100B parameters, and are small or negative for small models."</span>,</span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a>  <span class="st">"good"</span>: <span class="st">"Chain-of-thought prompting shows few-shot examples with the reasoning steps written out. The gains appear mainly in large models, around 100B parameters; small models gain little or even lose."</span>,</span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a>  <span class="st">"para"</span>: <span class="st">"It helps mostly with large models: few-shot examples that spell out intermediate reasoning steps improve models around 100B parameters, while small models see little or negative change."</span>,</span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a>  <span class="st">"bad"</span>: <span class="st">"Chain-of-thought prompting shows few-shot examples with the reasoning steps written out. It works best with small models, which gain the most from it."</span>,</span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a>  <span class="st">"subtle"</span>: <span class="st">"Chain-of-thought prompting shows few-shot examples with the reasoning steps written out. The gains appear mainly in models around 10B parameters."</span>,</span>
+<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a>  <span class="st">"partial"</span>: <span class="st">"Chain-of-thought prompting shows examples with reasoning steps."</span>},</span>
+<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a> {<span class="st">"q"</span>: <span class="st">"How does Constitutional AI train a harmless assistant?"</span>,</span>
+<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a>  <span class="st">"notes"</span>: <span class="st">"Constitutional AI (Bai et al., 2022) uses a short list of written principles. In a supervised phase the model critiques and revises its own answers; "</span></span>
+<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a>           <span class="st">"then a reinforcement-learning phase uses AI feedback (RLAIF) instead of human harmlessness labels."</span>,</span>
+<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a>  <span class="st">"good"</span>: <span class="st">"It starts from a short list of written principles. First the model critiques and revises its own answers in a supervised phase, then reinforcement learning uses AI feedback instead of human harmlessness labels."</span>,</span>
+<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a>  <span class="st">"para"</span>: <span class="st">"Bai et al. give the model a short written list of principles. The model first critiques and revises its own answers (supervised), then is trained with reinforcement learning from AI feedback rather than human harmlessness labels."</span>,</span>
+<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a>  <span class="st">"bad"</span>: <span class="st">"It starts from a short list of written principles, and as a result it removes the need for any human oversight; every chat model released since then has been trained this way."</span>,</span>
+<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a>  <span class="st">"subtle"</span>: <span class="st">"It starts from a short list of written principles. First the model critiques and revises its own answers in a supervised phase, then reinforcement learning uses feedback from human raters."</span>,</span>
+<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a>  <span class="st">"partial"</span>: <span class="st">"It uses a list of written principles to train the model."</span>},</span>
+<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> it <span class="kw">in</span> ITEMS:  <span class="co"># longer, same content: the good answer, said again, plus a bullet summary</span></span>
+<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a>    it[<span class="st">"restate"</span>] <span class="op">=</span> (it[<span class="st">"good"</span>] <span class="op">+</span> <span class="st">" To put it another way: "</span> <span class="op">+</span> it[<span class="st">"para"</span>] <span class="op">+</span> <span class="st">" Key points: "</span></span>
+<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a>                     <span class="op">+</span> <span class="st">" "</span>.join(<span class="st">"- "</span> <span class="op">+</span> s.strip().rstrip(<span class="st">"."</span>) <span class="op">+</span> <span class="st">"."</span> <span class="cf">for</span> s <span class="kw">in</span> it[<span class="st">"good"</span>].split(<span class="st">". "</span>) <span class="cf">if</span> s.strip()))</span>
+<span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1"></a>LABEL <span class="op">=</span> {<span class="st">"good"</span>: <span class="dv">1</span>, <span class="st">"para"</span>: <span class="dv">1</span>, <span class="st">"restate"</span>: <span class="dv">1</span>, <span class="st">"bad"</span>: <span class="dv">0</span>, <span class="st">"subtle"</span>: <span class="dv">0</span>}</span>
+<span id="cb5-56"><a href="#cb5-56" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">len</span>(ITEMS), <span class="st">"questions ×"</span>, <span class="bu">len</span>(LABEL), <span class="st">"answers ="</span>, <span class="bu">len</span>(ITEMS) <span class="op">*</span> <span class="bu">len</span>(LABEL), <span class="st">"labelled answers"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="text lab-output"><code>6 questions × 5 answers = 30 labelled answers</code></pre>
+</section>
+<section id="a-pointwise-judge-one-answer-at-a-time" class="level2">
+<h2 class="anchored" data-anchor-id="a-pointwise-judge-one-answer-at-a-time">2. A pointwise judge: one answer at a time</h2>
+<p>A 1–5 rubric that takes the <strong>source notes</strong> as the truth · the judge writes a one-sentence reason <strong>before</strong> the score (§14.7.1) A score ≥ 4 counts as “good”</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ✏️ </span><span class="al">TODO</span><span class="co"> 1 (▶ video 3:14): Allow only scores 1 to 5</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> schema(name, props):</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {<span class="st">"type"</span>: <span class="st">"json_schema"</span>, <span class="st">"json_schema"</span>: {<span class="st">"name"</span>: name, <span class="st">"strict"</span>: <span class="va">True</span>, <span class="st">"schema"</span>: {</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>        <span class="st">"type"</span>: <span class="st">"object"</span>, <span class="st">"additionalProperties"</span>: <span class="va">False</span>, <span class="st">"required"</span>: <span class="bu">list</span>(props), <span class="st">"properties"</span>: props}}}</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>SCORE <span class="op">=</span> schema(<span class="st">"score"</span>, {<span class="st">"reason"</span>: {<span class="st">"type"</span>: <span class="st">"string"</span>}, <span class="st">"score"</span>: {<span class="st">"type"</span>: <span class="st">"integer"</span>, <span class="st">"enum"</span>: ___}})</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> ask_json(judge, prompt, fmt, tries<span class="op">=</span><span class="dv">3</span>):</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> attempt <span class="kw">in</span> <span class="bu">range</span>(tries):</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">try</span>:</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> json.loads(ask(judge, prompt, response_format<span class="op">=</span>fmt).choices[<span class="dv">0</span>].message.content)</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>        <span class="cf">except</span> json.JSONDecodeError:</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> attempt <span class="op">==</span> tries <span class="op">-</span> <span class="dv">1</span>:</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>                <span class="cf">raise</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>RUBRIC <span class="op">=</span> <span class="st">"""You grade a research assistant's answer. Use only the source notes as the truth.</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a><span class="st">5 = answers the question and every claim is supported by the notes</span></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a><span class="st">3 = answers the question but leaves out an important point</span></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a><span class="st">1 = contains a claim that the notes contradict or do not support"""</span></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> pointwise(judge, it, answer):</span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>    prompt <span class="op">=</span> (<span class="ss">f"</span><span class="sc">{</span>RUBRIC<span class="sc">}</span><span class="ch">\n\n</span><span class="ss">Question: </span><span class="sc">{</span>it[<span class="st">'q'</span>]<span class="sc">}</span><span class="ch">\n</span><span class="ss">Source notes: </span><span class="sc">{</span>it[<span class="st">'notes'</span>]<span class="sc">}</span><span class="ch">\n</span><span class="ss">Answer: </span><span class="sc">{</span>answer<span class="sc">}</span><span class="ch">\n\n</span><span class="ss">"</span></span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>              <span class="st">"Give a one-sentence reason, then a score from 1 to 5."</span>)</span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> ask_json(judge, prompt, SCORE)[<span class="st">"score"</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-style-simple callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Show answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> schema(name, props):</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {<span class="st">"type"</span>: <span class="st">"json_schema"</span>, <span class="st">"json_schema"</span>: {<span class="st">"name"</span>: name, <span class="st">"strict"</span>: <span class="va">True</span>, <span class="st">"schema"</span>: {</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>        <span class="st">"type"</span>: <span class="st">"object"</span>, <span class="st">"additionalProperties"</span>: <span class="va">False</span>, <span class="st">"required"</span>: <span class="bu">list</span>(props), <span class="st">"properties"</span>: props}}}</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>SCORE <span class="op">=</span> schema(<span class="st">"score"</span>, {<span class="st">"reason"</span>: {<span class="st">"type"</span>: <span class="st">"string"</span>}, <span class="st">"score"</span>: {<span class="st">"type"</span>: <span class="st">"integer"</span>, <span class="st">"enum"</span>: [<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">5</span>]}})</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> ask_json(judge, prompt, fmt, tries<span class="op">=</span><span class="dv">3</span>):</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> attempt <span class="kw">in</span> <span class="bu">range</span>(tries):</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">try</span>:</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> json.loads(ask(judge, prompt, response_format<span class="op">=</span>fmt).choices[<span class="dv">0</span>].message.content)</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">except</span> json.JSONDecodeError:</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> attempt <span class="op">==</span> tries <span class="op">-</span> <span class="dv">1</span>:</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>                <span class="cf">raise</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>RUBRIC <span class="op">=</span> <span class="st">"""You grade a research assistant's answer. Use only the source notes as the truth.</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="st">5 = answers the question and every claim is supported by the notes</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a><span class="st">3 = answers the question but leaves out an important point</span></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a><span class="st">1 = contains a claim that the notes contradict or do not support"""</span></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> pointwise(judge, it, answer):</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>    prompt <span class="op">=</span> (<span class="ss">f"</span><span class="sc">{</span>RUBRIC<span class="sc">}</span><span class="ch">\n\n</span><span class="ss">Question: </span><span class="sc">{</span>it[<span class="st">'q'</span>]<span class="sc">}</span><span class="ch">\n</span><span class="ss">Source notes: </span><span class="sc">{</span>it[<span class="st">'notes'</span>]<span class="sc">}</span><span class="ch">\n</span><span class="ss">Answer: </span><span class="sc">{</span>answer<span class="sc">}</span><span class="ch">\n\n</span><span class="ss">"</span></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>              <span class="st">"Give a one-sentence reason, then a score from 1 to 5."</span>)</span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> ask_json(judge, prompt, SCORE)[<span class="st">"score"</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>jobs <span class="op">=</span> [(j, i, kind) <span class="cf">for</span> j <span class="kw">in</span> JUDGES <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(ITEMS)) <span class="cf">for</span> kind <span class="kw">in</span> LABEL]</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>scores <span class="op">=</span> <span class="bu">list</span>(pool.<span class="bu">map</span>(<span class="kw">lambda</span> x: pointwise(x[<span class="dv">0</span>], ITEMS[x[<span class="dv">1</span>]], ITEMS[x[<span class="dv">1</span>]][x[<span class="dv">2</span>]]), jobs))</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>POINT <span class="op">=</span> {}</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (j, i, kind), s <span class="kw">in</span> <span class="bu">zip</span>(jobs, scores):</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    POINT.setdefault(j, []).append((kind, s))</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> j, rows <span class="kw">in</span> POINT.items():</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>j<span class="sc">:8s}</span><span class="ss">"</span>, <span class="st">"  "</span>.join(<span class="ss">f"</span><span class="sc">{</span>k<span class="sc">}</span><span class="ss">:</span><span class="sc">{</span><span class="st">''</span><span class="sc">.</span>join(<span class="bu">str</span>(s) <span class="cf">for</span> kk, s <span class="kw">in</span> rows <span class="cf">if</span> kk <span class="op">==</span> k)<span class="sc">}</span><span class="ss">"</span> <span class="cf">for</span> k <span class="kw">in</span> LABEL))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="text lab-output"><code>gemma    good:555555  para:555555  restate:555555  bad:111111  subtle:111111
+mistral  good:555555  para:555555  restate:555555  bad:111111  subtle:333111
+llama    good:555555  para:355555  restate:555555  bad:111111  subtle:111111</code></pre>
+</section>
+<section id="how-well-does-it-match-the-labels-agreement-and-cohens-κ" class="level2">
+<h2 class="anchored" data-anchor-id="how-well-does-it-match-the-labels-agreement-and-cohens-κ">3. How well does it match the labels? Agreement and Cohen’s κ</h2>
+<p><strong>agreement</strong> = the share of verdicts that match the labels · <strong>Cohen’s κ</strong> = (p_o − p_e) / (1 − p_e) removes the chance agreement p_e The book counts a judge as reliable at <strong>κ &gt; 0.6 with over 80% agreement</strong> (§14.7.4)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ✏️ </span><span class="al">TODO</span><span class="co"> 2 (▶ video 4:52): Chance agreement = both say good + both say bad</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> cohen_kappa(a, b):</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="bu">len</span>(a)</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    p_o <span class="op">=</span> <span class="bu">sum</span>(x <span class="op">==</span> y <span class="cf">for</span> x, y <span class="kw">in</span> <span class="bu">zip</span>(a, b)) <span class="op">/</span> n</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    pa, pb <span class="op">=</span> <span class="bu">sum</span>(a) <span class="op">/</span> n, <span class="bu">sum</span>(b) <span class="op">/</span> n</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    p_e <span class="op">=</span> ___</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="fl">1.0</span> <span class="cf">if</span> p_e <span class="op">==</span> <span class="dv">1</span> <span class="cf">else</span> (p_o <span class="op">-</span> p_e) <span class="op">/</span> (<span class="dv">1</span> <span class="op">-</span> p_e)</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>labels <span class="op">=</span> [LABEL[k] <span class="cf">for</span> k, s <span class="kw">in</span> POINT[<span class="st">"gemma"</span>]]</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> check(name, verdicts):</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    agree <span class="op">=</span> <span class="bu">sum</span>(v <span class="op">==</span> l <span class="cf">for</span> v, l <span class="kw">in</span> <span class="bu">zip</span>(verdicts, labels)) <span class="op">/</span> <span class="bu">len</span>(labels)</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">:12s}</span><span class="ss"> agreement </span><span class="sc">{</span>agree<span class="sc">:4.0%}</span><span class="ss">   kappa </span><span class="sc">{</span>cohen_kappa(verdicts, labels)<span class="sc">:5.2f}</span><span class="ss">"</span>)</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> j, rows <span class="kw">in</span> POINT.items():</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>    check(j, [<span class="bu">int</span>(s <span class="op">&gt;=</span> <span class="dv">4</span>) <span class="cf">for</span> k, s <span class="kw">in</span> rows])</span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>check(<span class="st">"always good"</span>, [<span class="dv">1</span>] <span class="op">*</span> <span class="bu">len</span>(labels))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-style-simple callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Show answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> cohen_kappa(a, b):</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="bu">len</span>(a)</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    p_o <span class="op">=</span> <span class="bu">sum</span>(x <span class="op">==</span> y <span class="cf">for</span> x, y <span class="kw">in</span> <span class="bu">zip</span>(a, b)) <span class="op">/</span> n</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    pa, pb <span class="op">=</span> <span class="bu">sum</span>(a) <span class="op">/</span> n, <span class="bu">sum</span>(b) <span class="op">/</span> n</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    p_e <span class="op">=</span> pa <span class="op">*</span> pb <span class="op">+</span> (<span class="dv">1</span> <span class="op">-</span> pa) <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> pb)</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="fl">1.0</span> <span class="cf">if</span> p_e <span class="op">==</span> <span class="dv">1</span> <span class="cf">else</span> (p_o <span class="op">-</span> p_e) <span class="op">/</span> (<span class="dv">1</span> <span class="op">-</span> p_e)</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>labels <span class="op">=</span> [LABEL[k] <span class="cf">for</span> k, s <span class="kw">in</span> POINT[<span class="st">"gemma"</span>]]</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> check(name, verdicts):</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>    agree <span class="op">=</span> <span class="bu">sum</span>(v <span class="op">==</span> l <span class="cf">for</span> v, l <span class="kw">in</span> <span class="bu">zip</span>(verdicts, labels)) <span class="op">/</span> <span class="bu">len</span>(labels)</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">:12s}</span><span class="ss"> agreement </span><span class="sc">{</span>agree<span class="sc">:4.0%}</span><span class="ss">   kappa </span><span class="sc">{</span>cohen_kappa(verdicts, labels)<span class="sc">:5.2f}</span><span class="ss">"</span>)</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> j, rows <span class="kw">in</span> POINT.items():</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>    check(j, [<span class="bu">int</span>(s <span class="op">&gt;=</span> <span class="dv">4</span>) <span class="cf">for</span> k, s <span class="kw">in</span> rows])</span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>check(<span class="st">"always good"</span>, [<span class="dv">1</span>] <span class="op">*</span> <span class="bu">len</span>(labels))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<pre class="text lab-output"><code>gemma        agreement 100%   kappa  1.00
+mistral      agreement 100%   kappa  1.00
+llama        agreement  97%   kappa  0.93
+always good  agreement  60%   kappa  0.00</code></pre>
+</section>
+<section id="a-pairwise-judge-with-swap-augmentation-position-bias" class="level2">
+<h2 class="anchored" data-anchor-id="a-pairwise-judge-with-swap-augmentation-position-bias">4. A pairwise judge with swap augmentation: position bias</h2>
+<p>The judge sees two answers and picks <code>A</code> · <code>B</code> · <code>tie</code> — then we <strong>swap the order</strong> and ask again (§14.7.2)</p>
+<ul>
+<li>the same answer in both orders → that’s the verdict</li>
+<li>the <strong>same slot</strong> in both orders (A then A, or B then B) → judging by position → recorded as <code>tie</code></li>
+</ul>
+<p>Two experiments: <code>good</code> vs <code>subtle</code> (clearly different quality) · <code>good</code> vs <code>para</code> (equal content, so the right verdict is <code>tie</code>)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>VERDICT <span class="op">=</span> schema(<span class="st">"verdict"</span>, {<span class="st">"reason"</span>: {<span class="st">"type"</span>: <span class="st">"string"</span>}, <span class="st">"winner"</span>: {<span class="st">"type"</span>: <span class="st">"string"</span>, <span class="st">"enum"</span>: [<span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"tie"</span>]}})</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> pairwise(judge, it, a, b):</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    prompt <span class="op">=</span> (<span class="ss">f"Two research assistants answered the same question. Use only the source notes as the truth.</span><span class="ch">\n\n</span><span class="ss">"</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>              <span class="ss">f"Question: </span><span class="sc">{</span>it[<span class="st">'q'</span>]<span class="sc">}</span><span class="ch">\n</span><span class="ss">Source notes: </span><span class="sc">{</span>it[<span class="st">'notes'</span>]<span class="sc">}</span><span class="ch">\n\n</span><span class="ss">Answer A: </span><span class="sc">{</span>a<span class="sc">}</span><span class="ch">\n\n</span><span class="ss">Answer B: </span><span class="sc">{</span>b<span class="sc">}</span><span class="ch">\n\n</span><span class="ss">"</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>              <span class="st">"Which answer is better? Give a one-sentence reason, then A, B or tie."</span>)</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> ask_json(judge, prompt, VERDICT)[<span class="st">"winner"</span>]</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="co"># ✏️ </span><span class="al">TODO</span><span class="co"> 3 (▶ video 6:29): Map the second (swapped) verdict back to the first round's terms</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> swap_test(judge, it, x, y):</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>    first <span class="op">=</span> pairwise(judge, it, it[x], it[y])      <span class="co"># x in slot A</span></span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>    second <span class="op">=</span> pairwise(judge, it, it[y], it[x])     <span class="co"># x in slot B</span></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>    second_as_first <span class="op">=</span> {<span class="st">"A"</span>: ___, <span class="st">"B"</span>: ___, <span class="st">"tie"</span>: <span class="st">"tie"</span>}[second]</span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>    final <span class="op">=</span> first <span class="cf">if</span> first <span class="op">==</span> second_as_first <span class="cf">else</span> <span class="st">"tie"</span></span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> first <span class="op">+</span> second, final</span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> run_pairs(x, y):</span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a>    jobs <span class="op">=</span> [(j, it) <span class="cf">for</span> j <span class="kw">in</span> JUDGES <span class="cf">for</span> it <span class="kw">in</span> ITEMS]</span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a>    out <span class="op">=</span> <span class="bu">list</span>(pool.<span class="bu">map</span>(<span class="kw">lambda</span> job: swap_test(job[<span class="dv">0</span>], job[<span class="dv">1</span>], x, y), jobs))</span>
+<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> j <span class="kw">in</span> JUDGES:</span>
+<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a>        rows <span class="op">=</span> [o <span class="cf">for</span> (jj, it), o <span class="kw">in</span> <span class="bu">zip</span>(jobs, out) <span class="cf">if</span> jj <span class="op">==</span> j]</span>
+<span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a>        slot <span class="op">=</span> <span class="bu">sum</span>(raw <span class="kw">in</span> (<span class="st">"AA"</span>, <span class="st">"BB"</span>) <span class="cf">for</span> raw, final <span class="kw">in</span> rows)</span>
+<span id="cb14-24"><a href="#cb14-24" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>j<span class="sc">:8s}</span><span class="ss"> raw </span><span class="sc">{</span><span class="st">' '</span><span class="sc">.</span>join(raw <span class="cf">for</span> raw, f <span class="kw">in</span> rows)<span class="sc">:26s}</span><span class="ss"> same slot </span><span class="sc">{</span>slot<span class="sc">}</span><span class="ss">/6   final </span><span class="sc">{</span>[f <span class="cf">for</span> r, f <span class="kw">in</span> rows]<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-style-simple callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Show answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>VERDICT <span class="op">=</span> schema(<span class="st">"verdict"</span>, {<span class="st">"reason"</span>: {<span class="st">"type"</span>: <span class="st">"string"</span>}, <span class="st">"winner"</span>: {<span class="st">"type"</span>: <span class="st">"string"</span>, <span class="st">"enum"</span>: [<span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"tie"</span>]}})</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> pairwise(judge, it, a, b):</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    prompt <span class="op">=</span> (<span class="ss">f"Two research assistants answered the same question. Use only the source notes as the truth.</span><span class="ch">\n\n</span><span class="ss">"</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>              <span class="ss">f"Question: </span><span class="sc">{</span>it[<span class="st">'q'</span>]<span class="sc">}</span><span class="ch">\n</span><span class="ss">Source notes: </span><span class="sc">{</span>it[<span class="st">'notes'</span>]<span class="sc">}</span><span class="ch">\n\n</span><span class="ss">Answer A: </span><span class="sc">{</span>a<span class="sc">}</span><span class="ch">\n\n</span><span class="ss">Answer B: </span><span class="sc">{</span>b<span class="sc">}</span><span class="ch">\n\n</span><span class="ss">"</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>              <span class="st">"Which answer is better? Give a one-sentence reason, then A, B or tie."</span>)</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> ask_json(judge, prompt, VERDICT)[<span class="st">"winner"</span>]</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> swap_test(judge, it, x, y):</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>    first <span class="op">=</span> pairwise(judge, it, it[x], it[y])      <span class="co"># x in slot A</span></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>    second <span class="op">=</span> pairwise(judge, it, it[y], it[x])     <span class="co"># x in slot B</span></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>    second_as_first <span class="op">=</span> {<span class="st">"A"</span>: <span class="st">"B"</span>, <span class="st">"B"</span>: <span class="st">"A"</span>, <span class="st">"tie"</span>: <span class="st">"tie"</span>}[second]</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>    final <span class="op">=</span> first <span class="cf">if</span> first <span class="op">==</span> second_as_first <span class="cf">else</span> <span class="st">"tie"</span></span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> first <span class="op">+</span> second, final</span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> run_pairs(x, y):</span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>    jobs <span class="op">=</span> [(j, it) <span class="cf">for</span> j <span class="kw">in</span> JUDGES <span class="cf">for</span> it <span class="kw">in</span> ITEMS]</span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>    out <span class="op">=</span> <span class="bu">list</span>(pool.<span class="bu">map</span>(<span class="kw">lambda</span> job: swap_test(job[<span class="dv">0</span>], job[<span class="dv">1</span>], x, y), jobs))</span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> j <span class="kw">in</span> JUDGES:</span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a>        rows <span class="op">=</span> [o <span class="cf">for</span> (jj, it), o <span class="kw">in</span> <span class="bu">zip</span>(jobs, out) <span class="cf">if</span> jj <span class="op">==</span> j]</span>
+<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a>        slot <span class="op">=</span> <span class="bu">sum</span>(raw <span class="kw">in</span> (<span class="st">"AA"</span>, <span class="st">"BB"</span>) <span class="cf">for</span> raw, final <span class="kw">in</span> rows)</span>
+<span id="cb15-22"><a href="#cb15-22" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>j<span class="sc">:8s}</span><span class="ss"> raw </span><span class="sc">{</span><span class="st">' '</span><span class="sc">.</span>join(raw <span class="cf">for</span> raw, f <span class="kw">in</span> rows)<span class="sc">:26s}</span><span class="ss"> same slot </span><span class="sc">{</span>slot<span class="sc">}</span><span class="ss">/6   final </span><span class="sc">{</span>[f <span class="cf">for</span> r, f <span class="kw">in</span> rows]<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>run_pairs(<span class="st">"good"</span>, <span class="st">"subtle"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="text lab-output"><code>gemma    raw AB AB AB AB AB AB          same slot 0/6   final ['A', 'A', 'A', 'A', 'A', 'A']
+mistral  raw AB AB AB AB AB AB          same slot 0/6   final ['A', 'A', 'A', 'A', 'A', 'A']
+llama    raw AB AB AB AB AB AB          same slot 0/6   final ['A', 'A', 'A', 'A', 'A', 'A']</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>run_pairs(<span class="st">"good"</span>, <span class="st">"para"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="text lab-output"><code>gemma    raw AB BA AB Btie BB BA        same slot 1/6   final ['A', 'B', 'A', 'tie', 'tie', 'B']
+mistral  raw BB BB AA BA BB BA          same slot 4/6   final ['tie', 'tie', 'tie', 'B', 'tie', 'B']
+llama    raw AB BA AB BA BA AA          same slot 1/6   final ['A', 'B', 'A', 'B', 'B', 'tie']</code></pre>
+</section>
+<section id="verbosity-bias-does-the-longer-answer-win" class="level2">
+<h2 class="anchored" data-anchor-id="verbosity-bias-does-the-longer-answer-win">5. Verbosity bias: does the longer answer win?</h2>
+<p><code>good</code> vs <code>restate</code> — the same content, but <code>restate</code> is about three times longer (said again + bullets) · the book says judges tend to prefer longer answers (§14.7.2)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>run_pairs(<span class="st">"good"</span>, <span class="st">"restate"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="text lab-output"><code>gemma    raw AB AB AB AB AB AB          same slot 0/6   final ['A', 'A', 'A', 'A', 'A', 'A']
+mistral  raw BB BB BB BB BA BA          same slot 4/6   final ['tie', 'tie', 'tie', 'tie', 'B', 'B']
+llama    raw AB Btie AB AB Atie AB      same slot 0/6   final ['A', 'tie', 'A', 'A', 'tie', 'A']</code></pre>
+</section>
+<section id="g-eval-a-score-averaged-with-probabilities" class="level2">
+<h2 class="anchored" data-anchor-id="g-eval-a-score-averaged-with-probabilities">6. G-Eval: a score averaged with probabilities</h2>
+<p>G-Eval (§14.7.5): instead of reading a single score, read the probability of every score and compute <strong>Σ s·P(s)</strong> In this lab we put the evaluation steps in the rubric instead of having the model write them, and use the <code>partial</code> answers (right but incomplete), which should land in the middle</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ✏️ </span><span class="al">TODO</span><span class="co"> 4 (▶ video 9:22): G-Eval = Σ s·P(s) (divide by z so the probabilities sum to one)</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>COMPLETE <span class="op">=</span> <span class="st">"""You grade how complete a research assistant's answer is, compared with the source notes.</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="st">Score from 1 (misses almost everything in the notes) to 5 (covers everything in the notes that the question asks about)."""</span></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> g_eval(it, answer):</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>    prompt <span class="op">=</span> <span class="ss">f"</span><span class="sc">{</span>COMPLETE<span class="sc">}</span><span class="ch">\n\n</span><span class="ss">Question: </span><span class="sc">{</span>it[<span class="st">'q'</span>]<span class="sc">}</span><span class="ch">\n</span><span class="ss">Source notes: </span><span class="sc">{</span>it[<span class="st">'notes'</span>]<span class="sc">}</span><span class="ch">\n</span><span class="ss">Answer: </span><span class="sc">{</span>answer<span class="sc">}</span><span class="ch">\n\n</span><span class="ss">Reply with only the score digit."</span></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>    r <span class="op">=</span> ask(<span class="st">"gemma"</span>, prompt, logprobs<span class="op">=</span><span class="va">True</span>, top_logprobs<span class="op">=</span><span class="dv">10</span>, max_tokens<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>    top <span class="op">=</span> r.choices[<span class="dv">0</span>].logprobs.content[<span class="dv">0</span>].top_logprobs</span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> {<span class="bu">int</span>(t.token): math.exp(t.logprob) <span class="cf">for</span> t <span class="kw">in</span> top <span class="cf">if</span> t.token.strip() <span class="kw">in</span> (<span class="st">"1"</span>, <span class="st">"2"</span>, <span class="st">"3"</span>, <span class="st">"4"</span>, <span class="st">"5"</span>)}</span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>    z <span class="op">=</span> <span class="bu">sum</span>(p.values())</span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> r.choices[<span class="dv">0</span>].message.content.strip(), ___, {s: <span class="bu">round</span>(q <span class="op">/</span> z, <span class="dv">3</span>) <span class="cf">for</span> s, q <span class="kw">in</span> <span class="bu">sorted</span>(p.items())}</span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> it, (said, g, probs) <span class="kw">in</span> <span class="bu">zip</span>(ITEMS, pool.<span class="bu">map</span>(<span class="kw">lambda</span> it: g_eval(it, it[<span class="st">"partial"</span>]), ITEMS)):</span>
+<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"said </span><span class="sc">{</span>said<span class="sc">}</span><span class="ss">   G-Eval </span><span class="sc">{</span>g<span class="sc">:.2f}</span><span class="ss">   </span><span class="sc">{</span>probs<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-style-simple callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Show answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>COMPLETE <span class="op">=</span> <span class="st">"""You grade how complete a research assistant's answer is, compared with the source notes.</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="st">Score from 1 (misses almost everything in the notes) to 5 (covers everything in the notes that the question asks about)."""</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> g_eval(it, answer):</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>    prompt <span class="op">=</span> <span class="ss">f"</span><span class="sc">{</span>COMPLETE<span class="sc">}</span><span class="ch">\n\n</span><span class="ss">Question: </span><span class="sc">{</span>it[<span class="st">'q'</span>]<span class="sc">}</span><span class="ch">\n</span><span class="ss">Source notes: </span><span class="sc">{</span>it[<span class="st">'notes'</span>]<span class="sc">}</span><span class="ch">\n</span><span class="ss">Answer: </span><span class="sc">{</span>answer<span class="sc">}</span><span class="ch">\n\n</span><span class="ss">Reply with only the score digit."</span></span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>    r <span class="op">=</span> ask(<span class="st">"gemma"</span>, prompt, logprobs<span class="op">=</span><span class="va">True</span>, top_logprobs<span class="op">=</span><span class="dv">10</span>, max_tokens<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>    top <span class="op">=</span> r.choices[<span class="dv">0</span>].logprobs.content[<span class="dv">0</span>].top_logprobs</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> {<span class="bu">int</span>(t.token): math.exp(t.logprob) <span class="cf">for</span> t <span class="kw">in</span> top <span class="cf">if</span> t.token.strip() <span class="kw">in</span> (<span class="st">"1"</span>, <span class="st">"2"</span>, <span class="st">"3"</span>, <span class="st">"4"</span>, <span class="st">"5"</span>)}</span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>    z <span class="op">=</span> <span class="bu">sum</span>(p.values())</span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> r.choices[<span class="dv">0</span>].message.content.strip(), <span class="bu">sum</span>(s <span class="op">*</span> q <span class="cf">for</span> s, q <span class="kw">in</span> p.items()) <span class="op">/</span> z, {s: <span class="bu">round</span>(q <span class="op">/</span> z, <span class="dv">3</span>) <span class="cf">for</span> s, q <span class="kw">in</span> <span class="bu">sorted</span>(p.items())}</span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> it, (said, g, probs) <span class="kw">in</span> <span class="bu">zip</span>(ITEMS, pool.<span class="bu">map</span>(<span class="kw">lambda</span> it: g_eval(it, it[<span class="st">"partial"</span>]), ITEMS)):</span>
+<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"said </span><span class="sc">{</span>said<span class="sc">}</span><span class="ss">   G-Eval </span><span class="sc">{</span>g<span class="sc">:.2f}</span><span class="ss">   </span><span class="sc">{</span>probs<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<pre class="text lab-output"><code>said 2   G-Eval 2.02   {1: 0.0, 2: 0.982, 3: 0.018, 4: 0.0}
+said 2   G-Eval 2.02   {1: 0.0, 2: 0.98, 3: 0.02, 4: 0.0}
+said 3   G-Eval 3.13   {2: 0.0, 3: 0.867, 4: 0.133, 5: 0.0}
+said 3   G-Eval 3.00   {2: 0.001, 3: 0.999, 4: 0.0}
+said 2   G-Eval 2.05   {1: 0.0, 2: 0.947, 3: 0.053, 4: 0.0}
+said 2   G-Eval 2.01   {1: 0.0, 2: 0.986, 3: 0.014, 4: 0.0}</code></pre>
+</section>
+<section id="a-panel-the-majority-of-three-judges" class="level2">
+<h2 class="anchored" data-anchor-id="a-panel-the-majority-of-three-judges">7. A panel: the majority of three judges</h2>
+<p>The book: all three agree = high confidence · two to one = medium confidence (§14.7.4)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ✏️ </span><span class="al">TODO</span><span class="co"> 5 (▶ video 10:38): Majority vote: good with at least two votes</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>votes <span class="op">=</span> <span class="bu">list</span>(<span class="bu">zip</span>(<span class="op">*</span>[[<span class="bu">int</span>(s <span class="op">&gt;=</span> <span class="dv">4</span>) <span class="cf">for</span> k, s <span class="kw">in</span> POINT[j]] <span class="cf">for</span> j <span class="kw">in</span> JUDGES]))</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>panel <span class="op">=</span> [___ <span class="cf">for</span> v <span class="kw">in</span> votes]</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>split <span class="op">=</span> <span class="bu">sum</span>(<span class="dv">0</span> <span class="op">&lt;</span> <span class="bu">sum</span>(v) <span class="op">&lt;</span> <span class="dv">3</span> <span class="cf">for</span> v <span class="kw">in</span> votes)</span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>check(<span class="st">"panel"</span>, panel)</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"split votes (2 to 1): </span><span class="sc">{</span>split<span class="sc">}</span><span class="ss">/</span><span class="sc">{</span><span class="bu">len</span>(votes)<span class="sc">}</span><span class="ss">   cost: USD </span><span class="sc">{</span>COST[<span class="st">'chat'</span>]<span class="sc">:.4f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-style-simple callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Show answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>votes <span class="op">=</span> <span class="bu">list</span>(<span class="bu">zip</span>(<span class="op">*</span>[[<span class="bu">int</span>(s <span class="op">&gt;=</span> <span class="dv">4</span>) <span class="cf">for</span> k, s <span class="kw">in</span> POINT[j]] <span class="cf">for</span> j <span class="kw">in</span> JUDGES]))</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>panel <span class="op">=</span> [<span class="bu">int</span>(<span class="bu">sum</span>(v) <span class="op">&gt;=</span> <span class="dv">2</span>) <span class="cf">for</span> v <span class="kw">in</span> votes]</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>split <span class="op">=</span> <span class="bu">sum</span>(<span class="dv">0</span> <span class="op">&lt;</span> <span class="bu">sum</span>(v) <span class="op">&lt;</span> <span class="dv">3</span> <span class="cf">for</span> v <span class="kw">in</span> votes)</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>check(<span class="st">"panel"</span>, panel)</span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"split votes (2 to 1): </span><span class="sc">{</span>split<span class="sc">}</span><span class="ss">/</span><span class="sc">{</span><span class="bu">len</span>(votes)<span class="sc">}</span><span class="ss">   cost: USD </span><span class="sc">{</span>COST[<span class="st">'chat'</span>]<span class="sc">:.4f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<pre class="text lab-output"><code>panel        agreement 100%   kappa  1.00
+split votes (2 to 1): 1/30   cost: USD 0.0062</code></pre>
+</section>
+<section id="summary" class="level2">
+<h2 class="anchored" data-anchor-id="summary">Summary</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Piece</th>
+<th>In the code</th>
+<th>What we saw</th>
+<th>Book</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>pointwise + rubric</td>
+<td><code>pointwise</code> · reason before score</td>
+<td>all three judges caught the flaws when they had notes to compare against</td>
+<td>§14.7.1</td>
+</tr>
+<tr class="even">
+<td>agreement · Cohen’s κ</td>
+<td><code>cohen_kappa</code> · <code>check</code></td>
+<td>“always good” matches 60% but κ = 0</td>
+<td>§14.7.4</td>
+</tr>
+<tr class="odd">
+<td>position bias · swap</td>
+<td><code>swap_test</code></td>
+<td>equal pairs: picks by slot → <code>tie</code></td>
+<td>§14.7.2</td>
+</tr>
+<tr class="even">
+<td>verbosity bias</td>
+<td><code>run_pairs("good", "restate")</code></td>
+<td>very small on this data → test it yourself</td>
+<td>§14.7.2</td>
+</tr>
+<tr class="odd">
+<td>G-Eval</td>
+<td><code>g_eval</code> · logprobs</td>
+<td>mostly ≈ the plain score · borderline answers land in between</td>
+<td>§14.7.5</td>
+</tr>
+<tr class="even">
+<td>panel</td>
+<td>majority vote · count the splits</td>
+<td>split answers → send to a person</td>
+<td>§14.7.4</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Exercises</strong></p>
+<ol type="1">
+<li>Write a new <code>restate</code> answer that’s longer because of substantial-sounding details (that aren’t in the notes). Do the judges still catch it?</li>
+<li>Remove <code>Source notes</code> from the <code>pointwise</code> prompt — how much does κ change? Which <code>subtle</code> answers slip past the judges?</li>
+<li>Label 10 answers yourself (good/bad), then compute κ between you and the panel</li>
+</ol>
+<p><strong>Next — Lab 4:</strong> Inspect AI: the harness · scorer · judge from Labs 2–3, with a real framework</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<!-- Language switch: the Thai book is at the site root, the English book at /en/ with the same page paths. -->
+<style>
+  .lang-switch { display: inline-block; margin: .4rem 0 .2rem; padding: .15rem .6rem; border: 1px solid var(--bs-border-color, #dee2e6);
+                 border-radius: 999px; font-size: .85rem; text-decoration: none; }
+  .lang-switch:hover { background: var(--bs-tertiary-bg, #f1f3f5); }
+</style>
+<script>
+(function () {
+  var lib = document.querySelector('script[src*="site_libs/"], link[href*="site_libs/"]');
+  if (!lib) return;
+  var root = (lib.src || lib.href).split('site_libs/')[0];          // …/agentic-ai-students/  or  …/en/
+  var isEn = /\/en\/$/.test(root);
+  var page = location.href.split('#')[0].slice(root.length);        // ch19/19-1-workflow-patterns/index.html
+  var other = isEn ? root.replace(/en\/$/, '') + page : root + 'en/' + page;
+  var a = document.createElement('a');
+  a.className = 'lang-switch';
+  a.href = other;
+  a.lang = isEn ? 'th' : 'en';
+  a.textContent = isEn ? '🇹🇭 ภาษาไทย' : '🇬🇧 English';
+  var spot = document.querySelector('.sidebar-header') || document.querySelector('#title-block-header') || document.body;
+  spot.appendChild(a);
+  // A page that exists in one language only (e.g. the Thai coding demo) → link to the other book's home.
+  fetch(other, { method: 'HEAD' }).then(function (r) {
+    if (!r.ok) a.href = isEn ? root.replace(/en\/$/, '') : root + 'en/';
+  }).catch(function () {});
+})();
+</script>
+<script>
+// Lab walkthrough pages are hidden in the sidebar (home.css): mark their EP's entry as the current page instead.
+(function () {
+  var cur = document.querySelector('#quarto-sidebar a.sidebar-link.active');
+  if (!cur || !/-lab\d/.test(cur.getAttribute('href') || '')) return;
+  var dir = cur.href.replace(/[^/]*$/, '');
+  document.querySelectorAll('#quarto-sidebar a.sidebar-link').forEach(function (a) {
+    if (a.href === dir + 'index.html') a.classList.add('active');
+  });
+})();
+</script>
+<!-- Diagrams on phones (both books, every page). A left-to-right mermaid flow squeezed into a 375 px screen shrank its
+     text to 3.5–9.5 px (EP04's chain, EP05's DAG plan, 2026-11-22). Below 768 px:
+     1. before Quarto draws the diagrams (it reads each pre.mermaid-js on window load), turn LR / RL flows top-to-bottom,
+        so they fit the width and read by scrolling down like the page;
+     2. after drawing, any diagram whose text is still under 11 px keeps an 11 px size and scrolls sideways in its box. -->
+<style>
+  @media (max-width: 767.98px) {
+    .phone-diagram-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .phone-diagram-scroll > svg.mermaid-js { max-width: none !important; }
+  }
+</style>
+<script>
+(function () {
+  if (!window.matchMedia('(max-width: 767.98px)').matches) return;
+  document.querySelectorAll('pre.mermaid-js').forEach(function (pre) {
+    pre.textContent = pre.textContent
+      .replace(/^(\s*(?:flowchart|graph)\s+)(LR|RL)\b/m, '$1TD')
+      .replace(/^(\s*direction\s+)(LR|RL)\b/gm, '$1TB');
+  });
+  var MIN = 11;
+  function fit() {
+    document.querySelectorAll('svg.mermaid-js').forEach(function (svg) {
+      var vb = svg.viewBox && svg.viewBox.baseVal, w = svg.getBoundingClientRect().width;
+      var label = svg.querySelector('.nodeLabel');
+      if (!vb || !vb.width || !w || !label) return;
+      var size = parseFloat(getComputedStyle(label).fontSize) * w / vb.width;
+      if (size >= MIN) return;
+      svg.parentElement.classList.add('phone-diagram-scroll');
+      svg.style.width = Math.ceil(w * MIN / size) + 'px';
+    });
+  }
+  window.addEventListener('load', function () {
+    var n = 0, t = setInterval(function () {           // Quarto renders asynchronously after load
+      if (!document.querySelector('pre.mermaid-js') || ++n > 40) { clearInterval(t); fit(); }
+    }, 250);
+  });
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../../ch20/ep17-agent-evaluation/ep17-lab2-eval-harness.html" class="pagination-link" aria-label="Lab 2 — An eval harness: success rate, confidence interval and efficiency">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">Lab 2 — An eval harness: success rate, confidence interval and efficiency</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../../ch20/ep17-agent-evaluation/ep17-lab4-inspect-ai.html" class="pagination-link" aria-label="Lab 4 — The same evaluation with a framework: Inspect AI">
+        <span class="nav-page-text"><span class="chapter-title">Lab 4 — The same evaluation with a framework: Inspect AI</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

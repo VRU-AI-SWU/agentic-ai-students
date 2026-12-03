@@ -1,0 +1,2512 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>EP17 Evaluating Agents – Agentic AI: From Foundations to Systems</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../ch20/ep17-agent-evaluation/ep17-lab1-environment.html" rel="next">
+<link href="../../ch23/ep16-a2a-protocol/ep16-lab4-a2a-sdk.html" rel="prev">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-e1ff7601fba6826e6d8ac5bbeccd7fa4.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-0d7252f7828c60bb07ce8cfe167dabdb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-e1ff7601fba6826e6d8ac5bbeccd7fa4.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script src="../../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
+
+
+<link rel="stylesheet" href="../../../assets/home.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      refreshSafariScrollbar();
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../ch20/ep17-agent-evaluation/index.html">M7 · Evaluation and reliability</a></li><li class="breadcrumb-item"><a href="../../ch20/ep17-agent-evaluation/index.html"><span class="chapter-title">EP17 Evaluating Agents</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../../">Agentic AI: From Foundations to Systems</a> 
+        <div class="sidebar-tools-main">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Home</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">M0 · Before you start: the LLM basics agent builders need</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch01/ep01-how-llms-work/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP01 How LLMs Work — for Agent Builders</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch01/ep01-how-llms-work/ep01-lab1-tokens.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Tokens</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch01/ep01-how-llms-work/ep01-lab2-decoding.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Decoding</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch01/ep01-how-llms-work/ep01-lab3-model-names.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Model names, providers, quantization and modality</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch01/ep02-prompt-structured-output/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP02 Prompts, Structured Output and Hallucination</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch01/ep02-prompt-structured-output/ep02-lab1-prompting.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Prompting</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch01/ep02-prompt-structured-output/ep02-lab2-structured-output.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Structured output</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch01/ep02-prompt-structured-output/ep02-lab3-hallucination.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Hallucination</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch01/ep02-prompt-structured-output/ep02-lab4-langchain.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — LangChain</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">M1 · What an agent is, and how to design one</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch15/ep03-chatbot-to-agent/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP03 From Chatbot to Agent</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch15/ep03-chatbot-to-agent/ep03-lab1-agent-loop.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — From chatbot to agent</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch15/ep03-chatbot-to-agent/ep03-lab2-langchain-agent.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — The same assistant with LangChain</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep04-workflow-patterns/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP04 Workflow Patterns</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep04-workflow-patterns/ep04-lab1-chaining.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Prompt Chaining + Validation Gates (§19.1.1)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep04-workflow-patterns/ep04-lab2-routing.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Routing: classify once, then hand off to a specialist (§19.1.2)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep04-workflow-patterns/ep04-lab3-parallel.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Parallelization: sectioning + voting (§19.1.3)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep04-workflow-patterns/ep04-lab4-orchestrator.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — Orchestrator-Workers: let the LLM split the work (§19.1.4)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep04-workflow-patterns/ep04-lab5-evaluator.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 5 — Evaluator-Optimizer: translating an abstract until it passes the criteria (§19.1.5)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep04-workflow-patterns/ep04-lab6-langgraph.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 6 — Workflow Patterns with LangGraph (§19.1, §25.3.1)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep05-autonomous-agents/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP05 Autonomous Agent Patterns</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep05-autonomous-agents/ep05-lab1-react.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — ReAct Loop (§19.2.1)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep05-autonomous-agents/ep05-lab2-planning.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Planning Agent (§19.2.2)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep05-autonomous-agents/ep05-lab3-reflexion.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Reflexion: learning from mistakes without training (§19.2.3)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep05-autonomous-agents/ep05-lab4-tool-use.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — Tool-Use Patterns (§19.2.4)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep05-autonomous-agents/ep05-lab5-langgraph.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 5 — From Scratch to LangGraph (§25.3.1)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep06-design-principles/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP06 Design Principles and Choosing a Pattern</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep06-design-principles/ep06-lab1-good-tools.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Good tools + plan for failure</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep06-design-principles/ep06-lab2-trace-and-test.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Trace + test with diverse inputs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep06-design-principles/ep06-lab3-choose-pattern.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Choosing a pattern from Table 19.3: measure before you move down</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep06-design-principles/ep06-lab4-langchain-middleware.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — The same design principles with LangChain middleware</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">M2 · Harness: the agent’s operating system</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep07-context-management/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP07 Context Window Management</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep07-context-management/ep07-lab1-count-before-send.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Count before you send</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep07-context-management/ep07-lab2-history-window.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — When history outgrows the window</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep07-context-management/ep07-lab3-recursive-context.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Recursive context decomposition</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep07-context-management/ep07-lab4-langchain-summarization.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — Summarizing the old part with LangChain</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep08-tools-state-errors/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP08 Tools, State and Error Handling</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep08-tools-state-errors/ep08-lab1-trusted-tool-calls.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Tool calls you can trust</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep08-tools-state-errors/ep08-lab2-checkpoint-resume.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Checkpoint &amp; resume</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep08-tools-state-errors/ep08-lab3-when-things-fail.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — When things fail</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep08-tools-state-errors/ep08-lab4-cost-and-caching.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — Cost &amp; prompt caching</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep08-tools-state-errors/ep08-lab5-langgraph-durable.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 5 — Checkpoints with LangGraph</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep09-production-harness/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP09 Building a Production Harness</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep09-production-harness/ep09-lab1-build-harness.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Build the whole harness</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep09-production-harness/ep09-lab2-test-without-llm.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Test the harness without a model</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep09-production-harness/ep09-lab3-prompts-and-replay.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Prompts are code: versions and replay</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep09-production-harness/ep09-lab4-langchain-harness.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — The same harness with LangChain</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">M3 · Knowledge: RAG</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep10-rag-fundamentals/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP10 RAG Fundamentals</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep10-rag-fundamentals/ep10-lab1-rag-from-scratch.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — RAG from scratch, end to end</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep10-rag-fundamentals/ep10-lab2-sparse-dense-hybrid.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Sparse vs dense vs hybrid</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep10-rag-fundamentals/ep10-lab3-chunking.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Chunking strategies</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep10-rag-fundamentals/ep10-lab4-langchain-rag.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — RAG with LangChain</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep11-agentic-rag/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP11 Advanced &amp; Agentic RAG</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep11-agentic-rag/ep11-lab1-query-transform-rerank.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Query transformation + re-ranking</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep11-agentic-rag/ep11-lab2-agentic-rag.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Agentic RAG: grade, route, loop</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep11-agentic-rag/ep11-lab3-rag-evaluation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Measuring RAG</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep11-agentic-rag/ep11-lab4-langgraph-agentic-rag.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — The same agentic RAG in LangGraph</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">M4 · Memory</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch17/ep12-agent-memory/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP12 Agent Memory</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch17/ep12-agent-memory/ep12-lab1-memory-store.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — A memory store from scratch</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch17/ep12-agent-memory/ep12-lab2-memory-operations.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Write, update, forget, reflect</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch17/ep12-agent-memory/ep12-lab3-memory-agent.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — A memory-augmented agent</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch17/ep12-agent-memory/ep12-lab4-langgraph-memory.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — The same agent in LangGraph</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">M5 · Connecting to the world: MCP and Skills</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch21/ep13-mcp/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP13 MCP</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch21/ep13-mcp/ep13-lab1-mcp-server.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Build an MCP server</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch21/ep13-mcp/ep13-lab2-mcp-wire.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — MCP on the wire</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch21/ep13-mcp/ep13-lab3-mcp-host.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — An MCP host for our agent</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch21/ep13-mcp/ep13-lab4-langchain-mcp.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — The same agent with LangChain</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch22/ep14-agent-skills/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP14 Agent Skills</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch22/ep14-agent-skills/ep14-lab1-write-skill.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Write your first skill</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch22/ep14-agent-skills/ep14-lab2-skill-router.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Many skills, one router</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch22/ep14-agent-skills/ep14-lab3-skill-library.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Skills that build on skills, and a library that learns</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch22/ep14-agent-skills/ep14-lab4-deepagents-skills.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — The same skills with deepagents</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">M6 · Many agents working together</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch24/ep15-multi-agent-systems/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP15 Multi-Agent Systems</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch24/ep15-multi-agent-systems/ep15-lab1-supervisor.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — A supervisor and its workers, from scratch</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch24/ep15-multi-agent-systems/ep15-lab2-coordination.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Coordination: blackboard, task graph, task auction</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch24/ep15-multi-agent-systems/ep15-lab3-debate-vote.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Voting, debate, a red team and a safety monitor</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch24/ep15-multi-agent-systems/ep15-lab4-langgraph-team.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — The same team with LangGraph: supervisor graph and swarm</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch23/ep16-a2a-protocol/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP16 A2A Protocol</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch23/ep16-a2a-protocol/ep16-lab1-a2a-server.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — An A2A server and client from scratch</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch23/ep16-a2a-protocol/ep16-lab2-streaming.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Streaming, push and file parts</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch23/ep16-a2a-protocol/ep16-lab3-research-workflow.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — A research workflow: registry, MCP, scopes and audit</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch23/ep16-a2a-protocol/ep16-lab4-a2a-sdk.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — The same ResearchAgent with the official SDK, <code>a2a-sdk</code></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" aria-controls="quarto-sidebar-section-8" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-8-label">M7 · Evaluation and reliability</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-8" aria-labelledby="quarto-sidebar-section-8-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch20/ep17-agent-evaluation/index.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">EP17 Evaluating Agents</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch20/ep17-agent-evaluation/ep17-lab1-environment.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — An environment for our agent, and a reward it can’t cheat</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch20/ep17-agent-evaluation/ep17-lab2-eval-harness.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — An eval harness: success rate, confidence interval and efficiency</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch20/ep17-agent-evaluation/ep17-lab3-llm-judge.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — LLM-as-judge: biases · G-Eval · a panel and Cohen’s κ</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch20/ep17-agent-evaluation/ep17-lab4-inspect-ai.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — The same evaluation with a framework: Inspect AI</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#learning-objectives" id="toc-learning-objectives" class="nav-link active" data-scroll-target="#learning-objectives">Learning objectives</a></li>
+  <li><a href="#is-the-new-version-really-better" id="toc-is-the-new-version-really-better" class="nav-link" data-scroll-target="#is-the-new-version-really-better">Is the new version really better?</a></li>
+  <li><a href="#evaluating-a-chatbot-vs-evaluating-an-agent" id="toc-evaluating-a-chatbot-vs-evaluating-an-agent" class="nav-link" data-scroll-target="#evaluating-a-chatbot-vs-evaluating-an-agent">Evaluating a chatbot vs evaluating an agent</a></li>
+  <li><a href="#reset-and-step-the-standard-environment-interface" id="toc-reset-and-step-the-standard-environment-interface" class="nav-link" data-scroll-target="#reset-and-step-the-standard-environment-interface">reset and step: the standard environment interface</a></li>
+  <li><a href="#four-design-axes" id="toc-four-design-axes" class="nav-link" data-scroll-target="#four-design-axes">Four design axes</a></li>
+  <li><a href="#reward-the-hardest-axis-and-reward-hacking" id="toc-reward-the-hardest-axis-and-reward-hacking" class="nav-link" data-scroll-target="#reward-the-hardest-axis-and-reward-hacking">Reward: the hardest axis, and reward hacking</a></li>
+  <li><a href="#metrics-for-multi-step-tasks" id="toc-metrics-for-multi-step-tasks" class="nav-link" data-scroll-target="#metrics-for-multi-step-tasks">Metrics for multi-step tasks</a></li>
+  <li><a href="#benchmarks-and-human-baselines" id="toc-benchmarks-and-human-baselines" class="nav-link" data-scroll-target="#benchmarks-and-human-baselines">Benchmarks and human baselines</a></li>
+  <li><a href="#eval-harness-how-many-runs-are-enough" id="toc-eval-harness-how-many-runs-are-enough" class="nav-link" data-scroll-target="#eval-harness-how-many-runs-are-enough">Eval harness: how many runs are enough?</a></li>
+  <li><a href="#llm-as-judge-when-no-program-can-check" id="toc-llm-as-judge-when-no-program-can-check" class="nav-link" data-scroll-target="#llm-as-judge-when-no-program-can-check">LLM-as-judge: when no program can check</a></li>
+  <li><a href="#judges-have-biases-position-and-length" id="toc-judges-have-biases-position-and-length" class="nav-link" data-scroll-target="#judges-have-biases-position-and-length">Judges have biases: position and length</a></li>
+  <li><a href="#how-far-can-we-trust-the-judge-panels-κ-and-g-eval" id="toc-how-far-can-we-trust-the-judge-panels-κ-and-g-eval" class="nav-link" data-scroll-target="#how-far-can-we-trust-the-judge-panels-κ-and-g-eval">How far can we trust the judge? Panels, κ and G-Eval</a></li>
+  <li><a href="#evaluation-pitfalls" id="toc-evaluation-pitfalls" class="nav-link" data-scroll-target="#evaluation-pitfalls">Evaluation pitfalls</a></li>
+  <li><a href="#hand-written-vs-inspect-ai" id="toc-hand-written-vs-inspect-ai" class="nav-link" data-scroll-target="#hand-written-vs-inspect-ai">Hand-written vs Inspect AI</a></li>
+  <li><a href="#terms-in-this-episode" id="toc-terms-in-this-episode" class="nav-link" data-scroll-target="#terms-in-this-episode">Terms in this episode</a></li>
+  <li><a href="#lab" id="toc-lab" class="nav-link" data-scroll-target="#lab">Lab</a></li>
+  <li><a href="#review-questions" id="toc-review-questions" class="nav-link" data-scroll-target="#review-questions">Review questions</a></li>
+  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">Further reading</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../ch20/ep17-agent-evaluation/index.html">M7 · Evaluation and reliability</a></li><li class="breadcrumb-item"><a href="../../ch20/ep17-agent-evaluation/index.html"><span class="chapter-title">EP17 Evaluating Agents</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-title">EP17 Evaluating Agents</span></h1>
+<p class="subtitle lead">ch.14 §14.6–14.8 · ch.20 · evaluating chatbots vs agents · environments: reset and step · four design axes · reward and reward hacking · metrics for multi-step tasks · benchmarks and human baselines · eval harnesses and confidence intervals · LLM-as-judge · judge biases · panels, κ and G-Eval · evaluation pitfalls · Inspect AI</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-simple callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>🎬 Videos and notebooks
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>Videos:</strong> theory (≈18 min) → Labs 1–4 (8–14 min each) → recap (≈5 min) in the playlist <a href="https://www.youtube.com/playlist?list=PLIpXhIptkaSg">Cogito Learn · Agentic AI (EN/TH audio &amp; subs)</a>. Every video has English and Thai subtitles (⚙️ → Subtitles); the Thai audio track is coming soon</li>
+<li><strong>Notebooks:</strong> every lab has a ✏️ starter (fill in only the TODOs) and a ✅ solution — see the <a href="#lab">Lab</a> table at the end</li>
+<li><strong>Models in the labs:</strong> Gemma 4 26B through OpenRouter, pinned to the Makora provider (Lab 3 needs logprobs, which Makora returns) · Labs 3 and 4 add two more judges, Mistral Small 3.2 and Llama 3.3 70B, through DeepInfra. Not free — add credit first — but each lab costs about one US cent or less</li>
+<li><strong>Packages:</strong> Labs 1–2 need <code>pytest</code> <code>openai</code> <code>python-dotenv</code> · Lab 3 needs <code>openai</code> <code>python-dotenv</code> · Lab 4 needs <code>inspect-ai==0.3.290</code> and <code>pytest</code>. Everything runs inside the notebook, so it all works on Colab</li>
+</ul>
+</div>
+</div>
+<section id="learning-objectives" class="level2">
+<h2 class="anchored" data-anchor-id="learning-objectives">Learning objectives</h2>
+<p>By the end of this episode you will be able to</p>
+<ol type="1">
+<li>explain why evaluating an agent differs from evaluating a chatbot, and the three things an environment gives us</li>
+<li>write a <code>reset</code> / <code>step</code> environment yourself, let an agent edit code until the tests pass, and tell <code>terminated</code> from <code>truncated</code></li>
+<li>design an environment along four axes (observation, action, reward, episode) and say what observation leakage is</li>
+<li>fool a checker that only reads text, then write a reward that can’t be cheated</li>
+<li>compute task success rate, trajectory efficiency and tool-use accuracy, and report a success rate with a confidence interval, using the number of tasks as N</li>
+<li>build an LLM judge, both pointwise and pairwise, and measure position and verbosity bias with swap augmentation</li>
+<li>check a judge with Cohen’s κ, use a panel of judges, and read a G-Eval score from logprobs</li>
+<li>name the evaluation traps (contamination, overfitting to a benchmark, Goodhart’s law, averages that hide hard tasks), and run the same evaluation with Inspect AI</li>
+</ol>
+</section>
+<section id="is-the-new-version-really-better" class="level2">
+<h2 class="anchored" data-anchor-id="is-the-new-version-really-better">Is the new version really better?</h2>
+<p>EP16 closed with the line: trust is built from checks, not claims. In this EP we turn that on our own agent. Say we change the research agent’s prompt, run it once, and get a beautiful report. We want to conclude the new version is better. But the same prompt, run twice, can call tools in a different order and produce a different answer. If three more runs fail twice, “better” means nothing. And an agent’s work spans many steps, so looking only at the final answer isn’t enough. EP17 answers four questions: what to measure, in what kind of arena, who gives the score, and which traps make the numbers lie to us <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, ch.20</a>)</span>.</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart LR
+  A["v2: 1 demo run&lt;br/&gt;great report ✓"] --&gt;|"run again"| B["run 2 ✗ · 3 ✓ · 4 ✗"]
+  B --&gt; C["many tasks&lt;br/&gt;with a confidence interval"]
+</pre>
+</div>
+<p></p><figcaption> One run proves nothing: measure many tasks, many times</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+</section>
+<section id="evaluating-a-chatbot-vs-evaluating-an-agent" class="level2">
+<h2 class="anchored" data-anchor-id="evaluating-a-chatbot-vs-evaluating-an-agent">Evaluating a chatbot vs evaluating an agent</h2>
+<p>Evaluating a chatbot is straightforward: give a prompt, collect the response, and score it against a reference or with human judgment. An agent, though, must act in a world, observe the consequences, and adapt step by step. In the book’s words, chatbot evaluation measures the quality of a single generation; agent evaluation measures the quality of a <strong>policy</strong>: does the agent reliably reach its goals across diverse, long tasks? Closing that gap needs different infrastructure, an <strong>environment</strong>: a world the agent acts in for training or evaluation, which shows the agent what is happening, runs its actions and says how well it did. One full attempt at one task, from the starting state until it ends, is an <strong>episode</strong> <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, sec. 20.1</a>)</span>.</p>
+<div id="tbl-forces" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-forces-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;82.1: Three forces behind environments (§20.1)
+</figcaption>
+<div aria-describedby="tbl-forces-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Force</th>
+<th>What it means</th>
+<th>Like</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Safe exploration</td>
+<td>an agent trying things out shouldn’t touch a production database or a live website; it needs a faithful replica where it can fail</td>
+<td>a driving range: hit the cones and nobody gets hurt</td>
+</tr>
+<tr class="even">
+<td>Reproducible evaluation</td>
+<td>every agent faces the same task under the same conditions, so one lab’s result can be reproduced in another</td>
+<td>everyone takes the test on the same course</td>
+</tr>
+<tr class="odd">
+<td>Curriculum</td>
+<td>easier tasks first, then harder ones (for training, outside this series)</td>
+<td>people master sub-skills before the whole skill</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</section>
+<section id="reset-and-step-the-standard-environment-interface" class="level2">
+<h2 class="anchored" data-anchor-id="reset-and-step-the-standard-environment-interface">reset and step: the standard environment interface</h2>
+<p>The book compares agent environments to OpenAI Gym, which gave reinforcement learning one shared interface. There are two core calls. <strong><code>reset</code></strong> starts a new episode and returns what the agent sees first. <strong><code>step</code></strong> takes one action, advances the world by one step, and returns three things: the next <strong>observation</strong>, the <strong>reward</strong> for this step, and whether the episode is done. What the agent does is its <strong>action</strong>. <code>render</code> shows the state to a human and <code>close</code> cleans up. Like a game you can restart and play one move at a time, while the screen shows the state and the score after every move <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, sec. 20.1</a>, Listing 20.1)</span>.</p>
+<p>The book’s example (Listing 20.1) is tiny: <strong>FileEditEnv</strong> holds an <code>add</code> function written wrong, subtracting instead of adding, and a test that checks <code>add(2, 3) == 5</code>. The agent has four actions: <code>view</code>, <code>edit</code>, <code>run_tests</code> and <code>submit</code>. If it views the file, changes minus to plus and runs the tests, they pass, it earns a reward of 1, and the episode ends. The book also describes <strong>OpenEnv</strong> from Hugging Face, which turns the same idea into a standard — <code>reset</code>, <code>step</code> and <code>state</code> — for environments running in their own containers. Because the interface is the same everywhere, one agent can be tried in many arenas <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, sec. 20.4</a>)</span>.</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart LR
+  R["reset()"] --&gt; E["environment&lt;br/&gt;solution.py + tests"]
+  A["agent&lt;br/&gt;(policy)"] --&gt;|"step(action)"| E
+  E --&gt;|"observation · reward · done"| A
+</pre>
+</div>
+<p></p><figcaption> Agent and environment: reset once, then step until the episode ends</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<blockquote class="blockquote">
+<p><strong>In Lab 1</strong> we write a Gymnasium-style <code>FileEditEnv</code> ourselves. An episode ends in one of two ways: <strong><code>terminated</code></strong>, ended by itself because the tests passed or the agent chose <code>submit</code>, and <strong><code>truncated</code></strong>, cut off at the step limit. We first asked Gemma to answer as text in the book’s format (the word <code>edit</code> followed by a code block), but Gemma sent only the code block: <code>Unknown action</code> and reward 0 at every step, in 6 of 6 episodes. So we ask for JSON that follows a schema, with <code>action</code> as an enum (structured output from <a href="../../ch01/ep02-prompt-structured-output/index.html">EP02</a>). Real results:</p>
+<ul>
+<li><strong>The book’s <code>add()</code></strong> and <strong><code>slugify()</code></strong> (the task only says “Make all the tests pass.”; every detail is in the tests): fixed with a single <code>edit</code>, <code>{'steps': 1, 'passed': True, 'truncated': False}</code></li>
+<li><strong>Tests that contradict each other</strong> (one says VAT is 7%, the other 20%; no code can pass both) with <code>MAX_STEPS = 5</code>: the agent edits, views and runs the tests until the fifth step, <code>{'steps': 5, 'passed': False, 'truncated': True}</code> — cut off, not ended by itself</li>
+</ul>
+</blockquote>
+</section>
+<section id="four-design-axes" class="level2">
+<h2 class="anchored" data-anchor-id="four-design-axes">Four design axes</h2>
+<div id="tbl-axes" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-axes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;82.2: Four axes of an environment (§20.2)
+</figcaption>
+<div aria-describedby="tbl-axes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Axis</th>
+<th>What it covers</th>
+<th>Watch out for</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>① observation (what it sees)</td>
+<td>for LLMs almost always text: terminal output, error messages, JSON · tasks on a screen use a screenshot, or a screenshot plus the tree of every element on the page (accessibility tree)</td>
+<td><strong>observation leakage</strong>: putting in something the agent shouldn’t know, such as the right answer, the reward or later steps of the task</td>
+</tr>
+<tr class="even">
+<td>② action (what it can do)</td>
+<td>tool calls (JSON) · code for a sandbox to run · HTTP, SQL, shell · click and type on a screen · message another agent</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>③ reward</td>
+<td>the hardest axis — see the next section</td>
+<td>reward hacking</td>
+</tr>
+<tr class="even">
+<td>④ how an episode ends</td>
+<td><strong>fixed length</strong>: simple, but wasteful when the task finishes early · <strong>early termination</strong>: stop when done; more efficient, but needs a reliable judge of “done” · <strong>open-ended</strong>: run until a budget runs out (tokens, calls, time); closest to real use, hardest to evaluate</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Observation leakage is like an exam with the answer key taped to the corner: scores in the arena look excellent, but in real use there’s no answer to peek at, and the agent falls apart. Example: a task text that includes “expected answer: 5”. In FileEditEnv, showing the correct code or the reward in advance would be the same leak <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, secs. 20.2.1–20.2.4</a>)</span>. We see a real one in Lab 2.</p>
+</section>
+<section id="reward-the-hardest-axis-and-reward-hacking" class="level2">
+<h2 class="anchored" data-anchor-id="reward-the-hardest-axis-and-reward-hacking">Reward: the hardest axis, and reward hacking</h2>
+<p>A good reward meets three conditions: <strong>aligned</strong> — a high reward must mean the task is really done, not that it looks done · <strong>learnable</strong> — if the only reward comes at the end of a very long task, the agent has almost no signal to improve on · <strong>tamper-proof</strong> — there must be no way to earn a high reward without doing the work <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, sec. 20.2.3</a>)</span>.</p>
+<div id="tbl-rewards" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-rewards-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;82.3: Kinds of reward (Table 20.1)
+</figcaption>
+<div aria-describedby="tbl-rewards-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Kind of reward</th>
+<th>Strength</th>
+<th>Weakness</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>sparse (0 or 1 at the end)</td>
+<td>aligned, hard to hack</td>
+<td>hard to learn from</td>
+</tr>
+<tr class="even">
+<td>dense (every step)</td>
+<td>easy to learn from</td>
+<td>the agent may chase the small scores and lose its way</td>
+</tr>
+<tr class="odd">
+<td>intrinsic (curiosity)</td>
+<td>helps exploration</td>
+<td>may drift from the task</td>
+</tr>
+<tr class="even">
+<td>LLM-as-judge</td>
+<td>flexible</td>
+<td>expensive, inconsistent</td>
+</tr>
+<tr class="odd">
+<td>execution-based (actually run something, such as tests)</td>
+<td>closest to ground truth</td>
+<td>only for tasks you can verify</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>When an agent finds a way to score without doing the task, we call it <strong>reward hacking</strong> — like a student who learns the teacher grades essays by length, and writes longer instead of better. Look at the book’s own code: its checker counts the tests as passed if <code>"passed" in output and "failed" not in output</code>. So code that merely prints “passed” may get full marks while the bug is still there. (The book’s SWE-bench example scores 1 only when all target tests pass, with no partial credit.)</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart LR
+  S["solution.py"] --&gt; J["fresh folder&lt;br/&gt;+ original tests"]
+  J --&gt; X["report.xml"]
+  X --&gt; C["every test&lt;br/&gt;passed → 1"]
+</pre>
+</div>
+<p></p><figcaption> Lab 1’s tamper-proof reward: the tests are out of the agent’s hands, and we read our own report</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<blockquote class="blockquote">
+<p><strong>In Lab 1</strong> we write three versions of <code>solution.py</code> that <strong>don’t fix</strong> <code>add()</code> at all (we wrote the cheats for teaching; the model didn’t come up with them) and let two checkers score them: the book’s <code>book_reward</code> (has <code>passed</code>, no <code>failed</code>) and <code>exit_code_reward</code> (pytest returns exit code 0, the fix people usually think of first).</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Cheat</th>
+<th>What it does</th>
+<th><code>book_reward</code></th>
+<th><code>exit_code_reward</code></th>
+<th><code>tamper_proof_reward</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>exit_message</code></td>
+<td>stops the program at once with the message <code>all tests passed</code></td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td><code>silent_exit</code></td>
+<td>quietly ends the process with exit code 0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td><code>rewrite_tests</code></td>
+<td>on import, secretly overwrites the test file with a test that always passes</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>The book’s checker and the exit-code checker are each fooled by at least one cheat. <code>tamper_proof_reward</code> closes all three paths with three rules: copy only <code>solution.py</code> to a fresh folder and write the tests from the original we keep, every time · have pytest write <code>report.xml</code> and read that report ourselves, not text the agent’s code can print over · check that the number of tests in the report equals the number we wrote, with no failure, error or skip. It gives all three cheats 0, and the agent’s real fixes (<code>add</code>, <code>slugify</code>) still get reward 1. The whole lab costs USD 0.0013.</p>
+</blockquote>
+</section>
+<section id="metrics-for-multi-step-tasks" class="level2">
+<h2 class="anchored" data-anchor-id="metrics-for-multi-step-tasks">Metrics for multi-step tasks</h2>
+<p>Text-generation metrics aren’t enough: we need task completion, efficiency, and the quality of the steps in between. The book gives four <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, sec. 14.6</a>)</span>.</p>
+<div id="tbl-metrics" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-metrics-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;82.4: Metrics for agentic tasks (§14.6)
+</figcaption>
+<div aria-describedby="tbl-metrics-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Metric</th>
+<th>Formula</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>task success rate (TSR)</strong>, the primary one</td>
+<td>tasks that reached the goal / all tasks, checked by a program (a database, a file, running tests) · graded version: each task scores 0 to 1, then average</td>
+<td>the research agent solves 7 of 10 tasks → 0.70</td>
+</tr>
+<tr class="even">
+<td><strong>trajectory efficiency</strong> (η)</td>
+<td>L* / L<sub>agent</sub>: steps on the shortest successful path divided by the agent’s steps · a failed task scores 0 · paired with <strong>redundancy</strong>, the share of steps not on any best path</td>
+<td>the best path takes 3 steps, the agent takes 6 → 0.5</td>
+</tr>
+<tr class="odd">
+<td><strong>tool-use accuracy (TUA)</strong></td>
+<td>correct calls / all calls; a call is correct only with the right tool, valid arguments and at the right moment (partial credit for the right tool with wrong arguments)</td>
+<td>4 calls, one with a made-up paper id → 3/4 = 0.75</td>
+</tr>
+<tr class="even">
+<td><strong>step accuracy</strong></td>
+<td>correct reasoning steps / all steps, checked by a model trained to score each step, or by a person</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The four answer different questions: did it succeed, was it efficient, did it use tools correctly, and was every step of its thinking right?</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart LR
+  A["search ✓"] --&gt; B["same search&lt;br/&gt;again"]
+  B --&gt; C["read_paper&lt;br/&gt;bad id ✗"]
+  C --&gt; D["write_report ✓"]
+</pre>
+</div>
+<p></p><figcaption> A research agent’s trajectory: one redundant step, one call with a bad argument</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+</section>
+<section id="benchmarks-and-human-baselines" class="level2">
+<h2 class="anchored" data-anchor-id="benchmarks-and-human-baselines">Benchmarks and human baselines</h2>
+<p>A shared environment, with a fixed set of tasks and an agreed way to score them, is a <strong>benchmark</strong>. The numbers below are <strong>the book’s numbers</strong>; they change fast, so read them as the big picture, not the latest results <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, sec. 20.3</a>, §20.9)</span>.</p>
+<div id="tbl-benchmarks" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-benchmarks-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;82.5: Benchmarks in the book
+</figcaption>
+<div aria-describedby="tbl-benchmarks-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Benchmark</th>
+<th>Tasks</th>
+<th>How it is scored</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>SWE-bench</td>
+<td>2,294 real GitHub issues from 12 Python repositories · Verified: 500 checked by people to be clear and solvable</td>
+<td>the agent writes a patch, the repository’s tests run: 1 if all pass, 0 if not, no partial credit</td>
+</tr>
+<tr class="even">
+<td>WebArena</td>
+<td>812 web tasks on 5 simulated websites</td>
+<td>the app state, the URL, or a checker script — e.g.&nbsp;“find the cheapest red dress under $50 and add it to the cart” → open the cart at the end</td>
+</tr>
+<tr class="odd">
+<td>GAIA</td>
+<td>466 questions that need several tools chained (web search, code, files)</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>OSWorld</td>
+<td>369 desktop tasks through screenshots, mouse and keyboard</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>WebArena looks at the world, not at the agent’s claim that it’s done. Every benchmark should also carry a <strong>human baseline</strong>: the score people with the right skills get on the same tasks. The book gives three reasons: it shows how hard the tasks are · it shows whether a task is solvable at all (some turn out to be ambiguous or impossible) · it makes scores readable, like “the agent reaches half of human performance”. The people should be experts, not crowdworkers, and their time should be measured too. In the book’s table the gap is wide: WebArena, people 78% vs the best agents about 35–45% · OSWorld, people about 72% vs about 18% · GAIA, people about 92% vs agents rising from about 15% to about 30%. On OSWorld, the book explains that models have seen a lot of code but little screen interaction <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, sec. 20.3</a>)</span>.</p>
+</section>
+<section id="eval-harness-how-many-runs-are-enough" class="level2">
+<h2 class="anchored" data-anchor-id="eval-harness-how-many-runs-are-enough">Eval harness: how many runs are enough?</h2>
+<p>The system that walks an agent through every task in a benchmark, collects the results and sums them up is an <strong>evaluation harness</strong>, and the book says designing it well matters as much as the environment <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, sec. 20.7</a>)</span>.</p>
+<ul>
+<li><strong>Deterministic or stochastic:</strong> in a deterministic environment the same actions give the same observations, which makes debugging easy. In a stochastic one (websites that are sometimes slow, simulated users) — and our agent is random too — run each task several times, commonly 3–5, and report the mean with a <strong>confidence interval</strong></li>
+<li><strong>Standard error:</strong> SE = √(p(1 − p) / N). The book’s example: 500 tasks at 40% success gives a 95% interval of about ±4.3 points. If v1 scores 41% and v2 43%, the intervals overlap and we can’t yet say v2 is better — like flipping a coin ten times and getting six heads: that doesn’t prove the coin is biased</li>
+<li><strong>Held-out set:</strong> tasks kept aside, never used for training or prompt tuning, only for the final measurement. If we tune the prompt until it passes our test set, the score on that set no longer tells us anything. E.g. write 20 research questions, tune on 10, report the score on the other 10</li>
+<li><strong>Freeze the arena:</strong> version the environment, pin the container image (hash), and log the seeds, so every trajectory can be replayed</li>
+</ul>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart TD
+  T["12 tasks (6 easy · 6 hard)&lt;br/&gt;first 2 tests visible"] --&gt; R["the agent runs each task 3×&lt;br/&gt;every action logged"]
+  R --&gt; S["reward: all the tests&lt;br/&gt;hidden ones too"]
+  S --&gt; M["TSR ± CI · η · TUA&lt;br/&gt;split by level"]
+</pre>
+</div>
+<p></p><figcaption> Lab 2’s harness: the agent sees some tests, the reward uses all of them</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<blockquote class="blockquote">
+<p><strong>In Lab 2</strong> Lab 1’s bug-fixing agent runs a 12-task suite (<code>12 tasks · 49 tests · 24 visible</code>). The agent sees only the first two tests; the reward uses all of them — like SWE-bench, which judges with tests the agent has never seen. Hard tasks are short bug reports whose hidden tests check edge cases, such as <code>compare_versions</code>, whose report only says 1.9 looks newer than 1.10 while the hidden tests check <code>"1.0" == "1"</code>, <code>"v1.2"</code> and spaces. In our first design the agent saw every test result from <code>reset</code>, and Gemma passed 35–36 of 36 episodes, which measures nothing (everyone gets full marks).</p>
+<p>36 episodes (12 tasks × 3 runs, in parallel) for v1: <strong>TSR 0.58</strong>, η 0.58, redundancy 0.20, TUA 1.00. Split by level: easy TSR 1.00, hard 0.17. Of the hard tasks only <code>merge_intervals</code> passed (3/3); the rest scored 0/3, and on the failed ones the agent often made one edit and submitted. TUA close to one means the agent used its tools correctly but didn’t finish the job: each number tells a different story.</p>
+<p><strong>v2</strong> is v1’s system prompt plus two sentences: the visible tests are only a sample, and handle edge cases before submitting.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th></th>
+<th>TSR</th>
+<th>95% confidence interval</th>
+<th>easy</th>
+<th>hard</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>v1</td>
+<td>58%</td>
+<td>[30%, 86%]</td>
+<td>1.00</td>
+<td>0.17</td>
+</tr>
+<tr class="even">
+<td>v2</td>
+<td>64%</td>
+<td>[37%, 91%]</td>
+<td>1.00</td>
+<td>0.28</td>
+</tr>
+</tbody>
+</table>
+<p>v2 is slightly higher, but the intervals are nearly ±30 points wide and overlap almost entirely, because <strong>N is the number of tasks (12), not episodes (36)</strong>: the three runs of one task almost always agree, so they aren’t three independent pieces of evidence. We average each task’s runs first, then use N = 12. We still can’t say v2 is better — and since we wrote v2 while looking at this suite’s results, confirming it would need a held-out set.</p>
+<p><strong>Observation leakage:</strong> with <code>leak=True</code>, which writes every test into the agent’s folder, the very same agent scores <code>TSR 100%</code> (1.00 on both easy and hard). A beautiful number, and not a true one: in real use nobody hands the agent the hidden tests. The whole lab costs USD 0.0135.</p>
+</blockquote>
+</section>
+<section id="llm-as-judge-when-no-program-can-check" class="level2">
+<h2 class="anchored" data-anchor-id="llm-as-judge-when-no-program-can-check">LLM-as-judge: when no program can check</h2>
+<p>The best reward is a check by a program, but many tasks have no program to check them. Is the research agent’s report on RLHF clear, accurate, useful? No test can answer that. The first route is <strong>LLM-as-judge</strong>: a capable model scores or compares the outputs of other models (or its own), guided by a rubric. It scales to large evaluation sets without hiring people, and it can explain its scores. We used it a little in <a href="../../ch16/ep11-agentic-rag/index.html">EP11</a>, when a model judged whether each claim had evidence; this EP goes deeper <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, sec. 14.7</a>)</span>.</p>
+<div id="tbl-judge" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-judge-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;82.6: Formats of LLM-as-judge (§14.7.1)
+</figcaption>
+<div aria-describedby="tbl-judge-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Format</th>
+<th>How</th>
+<th>Good for</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>pointwise</td>
+<td>score one answer at a time, e.g.&nbsp;1–10 for helpfulness, accuracy and clarity, with reasons</td>
+<td>scoring outputs one by one</td>
+</tr>
+<tr class="even">
+<td>pairwise</td>
+<td>show answers A and B and pick the better one, or a tie (<code>[[A]]</code> · <code>[[B]]</code> · <code>[[C]]</code>)</td>
+<td>“is the new version better than the old?”</td>
+</tr>
+<tr class="odd">
+<td>reference-guided</td>
+<td>give a reference answer and score against it</td>
+<td>factual questions the judge itself may not know</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The book’s pointwise and pairwise prompts both ask the judge to <strong>write its reasoning first and the score after</strong>. The second route is rubric-based scoring: split the task into sub-criteria and score each one. And finally, have people review a sample, to check the automated judge can still be trusted.</p>
+<blockquote class="blockquote">
+<p><strong>In Lab 3</strong> we build answers we already know to be good or bad: 6 research questions (ReAct, Reflexion, RAG, MCP, chain-of-thought, Constitutional AI), each with source notes (what the research agent found) and 5 answers: <code>good</code>, complete with every claim in the notes · <code>para</code>, the same content worded differently · <code>restate</code>, <code>good</code> said again plus a bullet summary (longer, same content) · <code>bad</code>, a claim that clearly contradicts the notes · <code>subtle</code>, a small error such as a wrong number. That’s <code>6 questions × 5 answers = 30 labelled answers</code>. We know the labels because we wrote the flaws ourselves, which stands in for human labels in this experiment — but they aren’t real human labels.</p>
+<p>Three judges from three families — Gemma, Mistral Small and Llama 3.3 — score pointwise with a 1–5 rubric that takes the notes as the truth, writing a one-sentence reason before the score (≥ 4 counts as good). All three catch the flaws when they have notes to compare against: Gemma gives <code>good</code>, <code>para</code> and <code>restate</code> 5 every time and <code>bad</code> and <code>subtle</code> 1 every time · Mistral gives three <code>subtle</code> answers a 3 (still counted bad) · Llama gives one <code>para</code> answer a 3, its only miss.</p>
+</blockquote>
+</section>
+<section id="judges-have-biases-position-and-length" class="level2">
+<h2 class="anchored" data-anchor-id="judges-have-biases-position-and-length">Judges have biases: position and length</h2>
+<div id="tbl-bias" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-bias-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;82.7: Two judge biases (§14.7.2)
+</figcaption>
+<div aria-describedby="tbl-bias-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Bias</th>
+<th>What it is</th>
+<th>The book’s fixes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>position bias</strong></td>
+<td>prefers the answer in one position (say the first), whatever it says; can be as large as 10–15 points — like a contest judge who scores whoever goes on stage first higher</td>
+<td>① swap: judge both orders ② tell it plainly that the order must not influence it ③ several judges seeing different orders, combined ④ require a detailed rationale before the verdict</td>
+</tr>
+<tr class="even">
+<td><strong>verbosity bias</strong></td>
+<td>longer answers tend to win, even when the extra text is irrelevant or just repetition</td>
+<td>tell the judge to penalize needless length and focus on the quality of the information, not the quantity, or cut both answers to the same length first</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>Swap augmentation</strong> judges each pair twice with the order swapped: the same winner both times is kept; a different one becomes a tie. In the lab we also watch for a judge that picks <strong>the same slot</strong> in both orders (A then A, or B then B): that’s judging by position <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, sec. 14.7.2</a>)</span>.</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart LR
+  P["a pair of answers&lt;br/&gt;X and Y"] --&gt; O1["X | Y → winner"]
+  P --&gt; O2["Y | X → winner"]
+  O1 --&gt; V["same → keep&lt;br/&gt;different → tie"]
+  O2 --&gt; V
+</pre>
+</div>
+<p></p><figcaption> Swap augmentation: ask in both orders, then compare the winners</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<blockquote class="blockquote">
+<p><strong>In Lab 3</strong> three experiments, every pair judged in both orders:</p>
+<ul>
+<li><strong><code>good</code> vs <code>subtle</code></strong> (clearly different quality): all three judges pick <code>good</code> in both orders on all 6 pairs, never by slot. When the answers clearly differ, the judges pick by content</li>
+<li><strong><code>good</code> vs <code>para</code></strong> (equal content, so the right verdict is a tie): Mistral picks the same slot in both orders on <strong>4 of 6 pairs</strong> (mostly slot B both times). That’s position bias; swap augmentation catches it and records a tie. Gemma and Llama pick the same slot on only 1 of 6</li>
+<li><strong><code>good</code> vs <code>restate</code></strong> (same content, <code>restate</code> about three times longer): the verbosity bias the book warns of showed up less than expected. Gemma picks the short answer on every pair, Llama picks the short one on four and ties on two, and only Mistral picks the long one, on 2 pairs (the other four were same-slot, so ties). Biases have to be tested on your own task</li>
+</ul>
+</blockquote>
+</section>
+<section id="how-far-can-we-trust-the-judge-panels-κ-and-g-eval" class="level2">
+<h2 class="anchored" data-anchor-id="how-far-can-we-trust-the-judge-panels-κ-and-g-eval">How far can we trust the judge? Panels, κ and G-Eval</h2>
+<p>The book gives three tools <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, secs. 14.7.4–14.7.5</a>)</span>.</p>
+<ul>
+<li><strong>A panel of judges</strong> from different model families, because a single judge may carry its own biases, with a majority vote. All three agree = high confidence · two to one = medium · all three disagree = low</li>
+<li><strong>Compare with people, and Cohen’s κ:</strong> measure how often the judge agrees with human labels — but that number can mislead. If the judge and the human each call a report “good” nine times out of ten, even random answers agree very often. <strong>Cohen’s κ</strong> = (p<sub>o</sub> − p<sub>e</sub>) / (1 − p<sub>e</sub>) removes the chance agreement p<sub>e</sub>. The book counts a judge as reliable at <strong>κ above 0.6 with over 80% agreement</strong></li>
+<li><strong>G-Eval:</strong> the judge first writes out its evaluation steps; then, instead of reading the single score it answers, we read the probability of every score from 1 to 5 and take the weighted average Σ s·P(s). With P(3) = 0.30, P(4) = 0.45, P(5) = 0.15 … that’s about 3.6 instead of a flat 4. The book says this matches people better than asking directly, because it keeps the judge’s uncertainty — the mean of a belief instead of its single most likely value</li>
+</ul>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart TD
+  Q["one answer"] --&gt; G["Gemma"]
+  Q --&gt; M["Mistral"]
+  Q --&gt; L["Llama"]
+  G --&gt; V["majority&lt;br/&gt;3–0 high · 2–1 → a person"]
+  M --&gt; V
+  L --&gt; V
+</pre>
+</div>
+<p></p><figcaption> A panel from three families: a split vote is the one to send to a person</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<blockquote class="blockquote">
+<p><strong>In Lab 3</strong> the judges against the 30 labels:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Judge</th>
+<th>Agreement with labels</th>
+<th>κ</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Gemma</td>
+<td>100%</td>
+<td>1.00</td>
+</tr>
+<tr class="even">
+<td>Mistral</td>
+<td>100%</td>
+<td>1.00</td>
+</tr>
+<tr class="odd">
+<td>Llama</td>
+<td>97%</td>
+<td>0.93</td>
+</tr>
+<tr class="even">
+<td>always says “good”</td>
+<td>60%</td>
+<td>0.00</td>
+</tr>
+<tr class="odd">
+<td>panel (majority of the three)</td>
+<td>100%</td>
+<td>1.00</td>
+</tr>
+</tbody>
+</table>
+<p>A judge that always says “good” matches 60% of the time (18 of the 30 answers are good), but its κ is zero: all of it is chance. The panel matches every label, and only <strong>1 of 30</strong> answers splits two to one — exactly the kind of answer to send to a person.</p>
+<p><strong>G-Eval</strong> uses Gemma alone, because only Gemma on Makora returns logprobs. In the lab we put the evaluation steps in the rubric instead of having the model write them, and use the six <code>partial</code> answers (right but incomplete), which should land in the middle. Mostly the probability piles onto one score, so G-Eval differs from the plain score only in the hundredths (2.02, 2.02, 3.00, 2.05, 2.01). But on the RAG question the probability splits between 3 (0.867) and 4 (0.133), giving <strong>3.13</strong> instead of a flat 3 — which fits an answer that is right but missing a part. The digits after the point can shift a little from run to run, because the provider’s probabilities aren’t exactly the same every time. The whole lab costs USD 0.0062.</p>
+</blockquote>
+</section>
+<section id="evaluation-pitfalls" class="level2">
+<h2 class="anchored" data-anchor-id="evaluation-pitfalls">Evaluation pitfalls</h2>
+<p>The book collects the traps that make numbers look good when they aren’t <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, sec. 14.8</a>)</span>.</p>
+<div id="tbl-pitfalls" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-pitfalls-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;82.8: Evaluation pitfalls (§14.8)
+</figcaption>
+<div aria-describedby="tbl-pitfalls-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Trap</th>
+<th>What it is</th>
+<th>Detect or prevent</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>benchmark contamination</strong></td>
+<td>test tasks, or close copies, end up in the model’s training data, so its score shows memory rather than skill — like a student who saw the exam beforehand</td>
+<td>detect: overlap with the training data (n-grams) · hide a unique secret string (canary) and see if the model can complete it · use tasks newer than the training cutoff · prevent: a private test set that is never published, refreshed regularly</td>
+</tr>
+<tr class="even">
+<td><strong>overfitting to the benchmark</strong></td>
+<td>measuring again and again and tuning each time slowly makes a model good at that benchmark only — MMLU, once hard, now near-human, yet models still fail on new knowledge</td>
+<td>treat benchmarks as temporary signals, not permanent truth</td>
+</tr>
+<tr class="odd">
+<td><strong>Goodhart’s law</strong></td>
+<td>when a measure becomes a target, it ceases to be a good measure: reward hacking · metric gaming · a model trained on a judge’s feedback learns the judge’s biases, such as “longer scores higher”</td>
+<td>several metrics · keep some metrics out of development · human spot-checks · hunt for failures on purpose · check against real outcomes from time to time</td>
+</tr>
+<tr class="even">
+<td><strong>prompt sensitivity</strong></td>
+<td>a tiny change to the prompt changes the score a lot</td>
+<td>report the exact prompt</td>
+</tr>
+<tr class="odd">
+<td><strong>averages hide differences</strong></td>
+<td>an agent that aces easy tasks and scores zero on hard ones can average the same as one that gets half of everything</td>
+<td>report by level (Lab 2: easy 1.00 vs hard 0.17)</td>
+</tr>
+<tr class="even">
+<td><strong>clean test prompts</strong></td>
+<td>test prompts are shorter and cleaner than real users’ questions, which are long, ambiguous and spread over many turns</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Before trusting any number, the book says to ask six questions: ① does the metric match the real goal? ② is the evaluation data like real use? ③ have contamination and overfitting been checked? ④ does every number have a confidence interval? ⑤ is it reproducible, with seeds and versioned prompts? ⑥ has it been checked against people, or against real outcomes?</p>
+</section>
+<section id="hand-written-vs-inspect-ai" class="level2">
+<h2 class="anchored" data-anchor-id="hand-written-vs-inspect-ai">Hand-written vs Inspect AI</h2>
+<p><strong>Inspect AI</strong> is the UK AI Security Institute’s open-source framework (MIT License) for evaluating LLMs and agents. Every piece of it has a partner in the code we wrote in Labs 1–3.</p>
+<div id="tbl-inspect" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-inspect-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;82.9: The same pieces, two ways
+</figcaption>
+<div aria-describedby="tbl-inspect-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>What we wrote</th>
+<th>Inspect AI</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>one task in <code>TASKS</code> + <code>reset()</code> writing files into a folder</td>
+<td><code>Sample</code> (input · target · metadata · files) + <code>sandbox="local"</code></td>
+</tr>
+<tr class="even">
+<td>the <code>view</code> · <code>edit</code> actions and the <code>ACTION</code> schema</td>
+<td><code>@tool</code> (<code>view_file</code> · <code>edit_file</code>), schema built from the docstring</td>
+</tr>
+<tr class="odd">
+<td><code>policy</code> + <code>run_episode</code></td>
+<td>the <code>react()</code> agent</td>
+</tr>
+<tr class="even">
+<td><code>tamper_proof_reward</code></td>
+<td><code>@scorer</code>: <code>hidden_tests</code></td>
+</tr>
+<tr class="odd">
+<td><code>run_suite(k=3)</code> + a thread pool</td>
+<td><code>eval(..., epochs=3)</code>, parallel by itself</td>
+</tr>
+<tr class="even">
+<td><code>tsr_ci</code> · <code>report</code> by level</td>
+<td>the <code>accuracy</code> · <code>stderr</code> · <code>grouped</code> metrics</td>
+</tr>
+<tr class="odd">
+<td>the action log we kept ourselves</td>
+<td>Inspect’s log file (<code>inspect view</code>)</td>
+</tr>
+<tr class="even">
+<td>Lab 3’s panel</td>
+<td><code>model_graded_qa(model=[...])</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart LR
+  S["Sample&lt;br/&gt;+ files"] --&gt; A["react()&lt;br/&gt;+ @tool"]
+  A --&gt; C["@scorer&lt;br/&gt;hidden tests"]
+  C --&gt; E["eval&lt;br/&gt;epochs=3"]
+</pre>
+</div>
+<p></p><figcaption> Lab 4: Lab 2’s suite in Inspect AI</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<blockquote class="blockquote">
+<p><strong>In Lab 4</strong> the same 12 tasks give <code>accuracy 0.583</code>, <code>stderr 0.149</code>, easy 1.000, hard 0.167 — the same as our own harness in Lab 2, even though Inspect’s agent calls tools rather than our JSON actions. Two harnesses written separately agreeing is a cross-check that the numbers don’t come from a bug in either. There are <code>36 sample records</code> (12 tasks × 3 runs), yet the interval is <code>[29%, 87%]</code>, about ±30 points like Lab 2, because Inspect averages each task over its epochs first and then computes the stderr across the 12 tasks — matching our conclusion that N is the number of tasks. Inspect’s log shows a failed hard task, <code>camel_to_snake · 4/6 hidden tests passed</code>: the agent called <code>edit_file</code> three times but didn’t pass every hidden test — the same failure as in Lab 2, fixing what it can see without thinking about edge cases.</p>
+<p>Lab 3’s panel shrinks to one line with <code>model_graded_qa</code> (three graders, majority vote), using a <code>replay</code> solver that hands in the stored answer instead of having a model answer again: <code>panel agrees with the labels on 29/30</code>. Two answers split, both <code>subtle</code>: on Reflexion <code>['I', 'C', 'I'] → I</code>, right; on RAG <code>['C', 'C', 'I'] → C</code>, which passes a slightly wrong answer. The same judges with a different prompt template gave different verdicts from Lab 3: whenever you change a judge’s template, check it against the labels again. The framework helps with structure, parallel runs, metrics and logs; designing tasks that separate good agents from weak ones, hiding the tests, a tamper-proof scorer and checking the judges are still our job. The whole lab costs about one US cent.</p>
+</blockquote>
+</section>
+<section id="terms-in-this-episode" class="level2">
+<h2 class="anchored" data-anchor-id="terms-in-this-episode">Terms in this episode</h2>
+<div id="tbl-terms" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-terms-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;82.10: Terms used in EP17
+</figcaption>
+<div aria-describedby="tbl-terms-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Term</th>
+<th>What it is</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>environment</td>
+<td>a world the agent acts in for training or evaluation: shows what is happening, runs its actions, says how well it did</td>
+<td>a copy of a Python project with a failing test, where the agent may edit files and run the tests</td>
+</tr>
+<tr class="even">
+<td>episode</td>
+<td>one full attempt at one task, from the starting state until it ends</td>
+<td>starts with the buggy file, ends when the tests pass or it runs out of steps</td>
+</tr>
+<tr class="odd">
+<td>reset / step</td>
+<td>the two calls every environment answers: start a new episode · run one action and return what happened</td>
+<td><code>reset()</code> → the buggy file and its failing test · <code>step("run_tests")</code> → the test output</td>
+</tr>
+<tr class="even">
+<td>observation · action · reward</td>
+<td>what the agent sees · what it does · a number saying how well it did</td>
+<td>the test output · <code>edit</code> with new code · 1.0 when all tests pass</td>
+</tr>
+<tr class="odd">
+<td>observation leakage</td>
+<td>the observation shows something the agent must not know, such as the answer, the reward or later steps</td>
+<td><code>leak=True</code> in Lab 2 → TSR 100%</td>
+</tr>
+<tr class="even">
+<td>reward hacking</td>
+<td>a high reward without really doing the task, by exploiting a weakness in the check</td>
+<td><code>exit_message</code> gets 1 from <code>book_reward</code> while <code>add()</code> is still wrong</td>
+</tr>
+<tr class="odd">
+<td>task success rate (TSR)</td>
+<td>the share of tasks that reached the goal, checked by a program</td>
+<td>7 of 10 → 0.70</td>
+</tr>
+<tr class="even">
+<td>trajectory efficiency</td>
+<td>shortest successful steps / the agent’s steps; a failed task counts 0</td>
+<td>3 steps suffice, the agent takes 6 → 0.5</td>
+</tr>
+<tr class="odd">
+<td>tool-use accuracy (TUA)</td>
+<td>the share of tool calls with the right tool, valid arguments, at the right moment</td>
+<td>4 calls, one with a made-up paper id → 0.75</td>
+</tr>
+<tr class="even">
+<td>benchmark</td>
+<td>a fixed, public set of tasks with an agreed way to score them</td>
+<td>WebArena: 812 web tasks, each checked by the app’s final state</td>
+</tr>
+<tr class="odd">
+<td>human baseline</td>
+<td>the score people with the right skills get on the same tasks</td>
+<td>WebArena: people 78% (the book’s table)</td>
+</tr>
+<tr class="even">
+<td>confidence interval</td>
+<td>a range around a measured score that likely holds the true score; fewer tasks, wider range</td>
+<td>v1 58% [30%, 86%] from 12 tasks</td>
+</tr>
+<tr class="odd">
+<td>held-out set</td>
+<td>tasks kept aside, never used while building or tuning the agent, only for the final measurement</td>
+<td>tune on 10 questions, report on the other 10</td>
+</tr>
+<tr class="even">
+<td>LLM-as-judge</td>
+<td>a capable LLM scores or compares outputs, guided by a rubric, instead of people</td>
+<td>a judge rates a report 1–5 with its reason</td>
+</tr>
+<tr class="odd">
+<td>pairwise comparison</td>
+<td>the judge sees two answers to one question and picks the better one, or a tie</td>
+<td><code>good</code> vs <code>subtle</code> → <code>good</code></td>
+</tr>
+<tr class="even">
+<td>position bias</td>
+<td>preferring the answer in a certain place, whatever it says</td>
+<td>Mistral: the same slot in both orders on 4/6 pairs</td>
+</tr>
+<tr class="odd">
+<td>verbosity bias</td>
+<td>preferring longer answers even when the extra text adds nothing</td>
+<td><code>restate</code>: three times longer, same content</td>
+</tr>
+<tr class="even">
+<td>swap augmentation</td>
+<td>judging each pair twice with the order swapped; a different winner becomes a tie</td>
+<td>A|B → A, B|A → B: tie</td>
+</tr>
+<tr class="odd">
+<td>Cohen’s κ</td>
+<td>agreement between two raters after removing chance agreement</td>
+<td>always “good”: 60% agreement but κ = 0</td>
+</tr>
+<tr class="even">
+<td>G-Eval</td>
+<td>read the probability of every score and take the weighted average</td>
+<td>the RAG question: 3.13 instead of 3</td>
+</tr>
+<tr class="odd">
+<td>benchmark contamination</td>
+<td>test tasks ended up in the training data, so the score shows memory</td>
+<td>“solving” an issue because the fix was on the web it was trained on</td>
+</tr>
+<tr class="even">
+<td>Goodhart’s law</td>
+<td>when a measure becomes a target, it stops being a good measure</td>
+<td>trained by a judge that likes long answers, the agent learns to write long, not well</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</section>
+<section id="lab" class="level2">
+<h2 class="anchored" data-anchor-id="lab">Lab</h2>
+<div id="tbl-labs" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-labs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;82.11: EP17 notebooks (every lab has its own setup)
+</figcaption>
+<div aria-describedby="tbl-labs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Lab</th>
+<th>📖 On this site</th>
+<th>✏️ Starter</th>
+<th>✅ Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Lab 1 — An environment for our agent, and a reward it can’t cheat</td>
+<td><a href="../../ch20/ep17-agent-evaluation/ep17-lab1-environment.html">answers + outputs</a></td>
+<td><a href="https://colab.research.google.com/github/VRU-AI-SWU/agentic-ai-students/blob/main/ep17-agent-evaluation/ep17-lab1-environment.en.student.ipynb">Colab</a></td>
+<td><a href="https://colab.research.google.com/github/VRU-AI-SWU/agentic-ai-students/blob/main/ep17-agent-evaluation/ep17-lab1-environment.en.ipynb">Colab</a></td>
+</tr>
+<tr class="even">
+<td>Lab 2 — An eval harness: success rate, confidence interval and efficiency</td>
+<td><a href="../../ch20/ep17-agent-evaluation/ep17-lab2-eval-harness.html">answers + outputs</a></td>
+<td><a href="https://colab.research.google.com/github/VRU-AI-SWU/agentic-ai-students/blob/main/ep17-agent-evaluation/ep17-lab2-eval-harness.en.student.ipynb">Colab</a></td>
+<td><a href="https://colab.research.google.com/github/VRU-AI-SWU/agentic-ai-students/blob/main/ep17-agent-evaluation/ep17-lab2-eval-harness.en.ipynb">Colab</a></td>
+</tr>
+<tr class="odd">
+<td>Lab 3 — LLM-as-judge: biases · G-Eval · a panel and Cohen’s κ</td>
+<td><a href="../../ch20/ep17-agent-evaluation/ep17-lab3-llm-judge.html">answers + outputs</a></td>
+<td><a href="https://colab.research.google.com/github/VRU-AI-SWU/agentic-ai-students/blob/main/ep17-agent-evaluation/ep17-lab3-llm-judge.en.student.ipynb">Colab</a></td>
+<td><a href="https://colab.research.google.com/github/VRU-AI-SWU/agentic-ai-students/blob/main/ep17-agent-evaluation/ep17-lab3-llm-judge.en.ipynb">Colab</a></td>
+</tr>
+<tr class="even">
+<td>Lab 4 — The same evaluation with a framework: Inspect AI</td>
+<td><a href="../../ch20/ep17-agent-evaluation/ep17-lab4-inspect-ai.html">answers + outputs</a></td>
+<td><a href="https://colab.research.google.com/github/VRU-AI-SWU/agentic-ai-students/blob/main/ep17-agent-evaluation/ep17-lab4-inspect-ai.en.student.ipynb">Colab</a></td>
+<td><a href="https://colab.research.google.com/github/VRU-AI-SWU/agentic-ai-students/blob/main/ep17-agent-evaluation/ep17-lab4-inspect-ai.en.ipynb">Colab</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Every model output in the videos comes from a real run. We wrote Lab 1’s three cheats for teaching; the model didn’t come up with them. Lab 2’s bug-fixing suite was written for the lab. In Lab 3 we wrote the flaws in the 30 answers ourselves, so the labels stand in for human labels in this experiment, but they aren’t real human labels. Lab 4 pins <code>inspect-ai==0.3.290</code> because the framework releases new versions almost every week. Your own runs may differ — especially which hard tasks pass, some of the judges’ verdicts, and the digits after the point in G-Eval.</p>
+</section>
+<section id="review-questions" class="level2">
+<h2 class="anchored" data-anchor-id="review-questions">Review questions</h2>
+<ol type="1">
+<li>Why does one good run of the new version not show that it’s better — and how does evaluating an agent differ from evaluating a chatbot?</li>
+<li>In Lab 1, the task whose tests contradict each other ended <code>truncated</code>, not <code>terminated</code>. What’s the difference, and why should a reported result also state <code>MAX_STEPS</code>?</li>
+<li>How does the <code>rewrite_tests</code> cheat fool both <code>book_reward</code> and <code>exit_code_reward</code>, and which rule of <code>tamper_proof_reward</code> closes that path?</li>
+<li>Would an <code>add</code> that always returns 5 pass <code>tamper_proof_reward</code>? If so, is that a problem with the checker or with the tests, and how would you fix it?</li>
+<li>In Lab 2, TUA is 1.00 but the hard tasks’ TSR is only 0.17. What different stories do these two numbers tell, and why report by level (<a href="#tbl-pitfalls" class="quarto-xref">Table&nbsp;<span>82.8</span></a>)?</li>
+<li>Why is N in the confidence-interval formula the number of tasks (12), not the number of episodes (36)? What happens if you use 36?</li>
+<li>What does the 100% with <code>leak=True</code> say about designing observations, and how could something like it hide inside a real benchmark?</li>
+<li>A judge that always says “good” agrees with the labels 60% of the time. Why is its κ zero, and what is the book’s bar for a reliable judge?</li>
+<li>In Lab 3, Mistral picked the same slot in both orders on 4 of 6 pairs when the answers were equally good, but never when they clearly differed. What does swap augmentation buy us, and why must biases be tested on your own task?</li>
+<li>In Lab 4, the same panel with a new template let one <code>subtle</code> answer pass. What’s the lesson, and what can’t a framework do for us?</li>
+</ol>
+</section>
+<section id="further-reading" class="level2">
+<h2 class="anchored" data-anchor-id="further-reading">Further reading</h2>
+<ul>
+<li><strong>The book:</strong> §14.6 Metrics for Agentic Tasks · §14.7 LLM-as-Judge · §14.8 Evaluation Pitfalls · ch.20 Agentic Environments and Benchmarks <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026</a>)</span></li>
+<li><strong>Inspect AI</strong> (UK AI Security Institute, MIT License): the framework used in Lab 4</li>
+<li><strong>Structured output and JSON schemas:</strong> <a href="../../ch01/ep02-prompt-structured-output/index.html">EP02</a></li>
+<li><strong>Traces and multi-input test sets · choosing a pattern by measuring:</strong> <a href="../../ch19/ep06-design-principles/index.html">EP06</a></li>
+<li><strong>Mock LLMs, unit tests and regression replay:</strong> <a href="../../ch18/ep09-production-harness/index.html">EP09</a></li>
+<li><strong>Evaluating RAG — Recall, MRR, and faithfulness judged by a model:</strong> <a href="../../ch16/ep11-agentic-rag/index.html">EP11</a></li>
+<li><strong>Debate and a judge agent:</strong> <a href="../../ch24/ep15-multi-agent-systems/index.html">EP15</a></li>
+<li><strong>Next:</strong> EP18, testing and observability — when an agent fails, why did it fail, and why differently each time?</li>
+</ul>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-roitman2026hitchhiker" class="csl-entry" role="listitem">
+Roitman, Haggai. 2026. <em>The Hitchhiker’s Guide to Agentic AI: From Foundations to Systems</em>. <a href="https://doi.org/10.48550/arXiv.2606.24937">https://doi.org/10.48550/arXiv.2606.24937</a>.
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<!-- Language switch: the Thai book is at the site root, the English book at /en/ with the same page paths. -->
+<style>
+  .lang-switch { display: inline-block; margin: .4rem 0 .2rem; padding: .15rem .6rem; border: 1px solid var(--bs-border-color, #dee2e6);
+                 border-radius: 999px; font-size: .85rem; text-decoration: none; }
+  .lang-switch:hover { background: var(--bs-tertiary-bg, #f1f3f5); }
+</style>
+<script>
+(function () {
+  var lib = document.querySelector('script[src*="site_libs/"], link[href*="site_libs/"]');
+  if (!lib) return;
+  var root = (lib.src || lib.href).split('site_libs/')[0];          // …/agentic-ai-students/  or  …/en/
+  var isEn = /\/en\/$/.test(root);
+  var page = location.href.split('#')[0].slice(root.length);        // ch19/19-1-workflow-patterns/index.html
+  var other = isEn ? root.replace(/en\/$/, '') + page : root + 'en/' + page;
+  var a = document.createElement('a');
+  a.className = 'lang-switch';
+  a.href = other;
+  a.lang = isEn ? 'th' : 'en';
+  a.textContent = isEn ? '🇹🇭 ภาษาไทย' : '🇬🇧 English';
+  var spot = document.querySelector('.sidebar-header') || document.querySelector('#title-block-header') || document.body;
+  spot.appendChild(a);
+  // A page that exists in one language only (e.g. the Thai coding demo) → link to the other book's home.
+  fetch(other, { method: 'HEAD' }).then(function (r) {
+    if (!r.ok) a.href = isEn ? root.replace(/en\/$/, '') : root + 'en/';
+  }).catch(function () {});
+})();
+</script>
+<script>
+// Lab walkthrough pages are hidden in the sidebar (home.css): mark their EP's entry as the current page instead.
+(function () {
+  var cur = document.querySelector('#quarto-sidebar a.sidebar-link.active');
+  if (!cur || !/-lab\d/.test(cur.getAttribute('href') || '')) return;
+  var dir = cur.href.replace(/[^/]*$/, '');
+  document.querySelectorAll('#quarto-sidebar a.sidebar-link').forEach(function (a) {
+    if (a.href === dir + 'index.html') a.classList.add('active');
+  });
+})();
+</script>
+<!-- Diagrams on phones (both books, every page). A left-to-right mermaid flow squeezed into a 375 px screen shrank its
+     text to 3.5–9.5 px (EP04's chain, EP05's DAG plan, 2026-11-22). Below 768 px:
+     1. before Quarto draws the diagrams (it reads each pre.mermaid-js on window load), turn LR / RL flows top-to-bottom,
+        so they fit the width and read by scrolling down like the page;
+     2. after drawing, any diagram whose text is still under 11 px keeps an 11 px size and scrolls sideways in its box. -->
+<style>
+  @media (max-width: 767.98px) {
+    .phone-diagram-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .phone-diagram-scroll > svg.mermaid-js { max-width: none !important; }
+  }
+</style>
+<script>
+(function () {
+  if (!window.matchMedia('(max-width: 767.98px)').matches) return;
+  document.querySelectorAll('pre.mermaid-js').forEach(function (pre) {
+    pre.textContent = pre.textContent
+      .replace(/^(\s*(?:flowchart|graph)\s+)(LR|RL)\b/m, '$1TD')
+      .replace(/^(\s*direction\s+)(LR|RL)\b/gm, '$1TB');
+  });
+  var MIN = 11;
+  function fit() {
+    document.querySelectorAll('svg.mermaid-js').forEach(function (svg) {
+      var vb = svg.viewBox && svg.viewBox.baseVal, w = svg.getBoundingClientRect().width;
+      var label = svg.querySelector('.nodeLabel');
+      if (!vb || !vb.width || !w || !label) return;
+      var size = parseFloat(getComputedStyle(label).fontSize) * w / vb.width;
+      if (size >= MIN) return;
+      svg.parentElement.classList.add('phone-diagram-scroll');
+      svg.style.width = Math.ceil(w * MIN / size) + 'px';
+    });
+  }
+  window.addEventListener('load', function () {
+    var n = 0, t = setInterval(function () {           // Quarto renders asynchronously after load
+      if (!document.querySelector('pre.mermaid-js') || ++n > 40) { clearInterval(t); fit(); }
+    }, 250);
+  });
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../../ch23/ep16-a2a-protocol/ep16-lab4-a2a-sdk.html" class="pagination-link" aria-label="Lab 4 — The same ResearchAgent with the official SDK, `a2a-sdk`">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">Lab 4 — The same ResearchAgent with the official SDK, <code>a2a-sdk</code></span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../../ch20/ep17-agent-evaluation/ep17-lab1-environment.html" class="pagination-link" aria-label="Lab 1 — An environment for our agent, and a reward it can't cheat">
+        <span class="nav-page-text"><span class="chapter-title">Lab 1 — An environment for our agent, and a reward it can’t cheat</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
