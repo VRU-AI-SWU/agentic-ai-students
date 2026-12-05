@@ -1,0 +1,2222 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="th" xml:lang="th"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>EP19 Agent Frameworks – Agentic AI: จากพื้นฐานสู่ระบบ</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../ch25/ep19-agent-frameworks/ep19-lab1-openapi-tools.html" rel="next">
+<link href="../../ch25/ep18-testing-observability/ep18-lab4-phoenix.html" rel="prev">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-3caa969feb8e49ddcef6d176463099d7.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-68b7391b274030fb6ebc187d75d43024.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-3caa969feb8e49ddcef6d176463099d7.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script src="../../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600&amp;display=swap" rel="stylesheet">
+
+
+<link rel="stylesheet" href="../../assets/home.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      refreshSafariScrollbar();
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../ch25/ep19-agent-frameworks/index.html">M8 · Framework, production และ UI</a></li><li class="breadcrumb-item"><a href="../../ch25/ep19-agent-frameworks/index.html"><span class="chapter-title">EP19 Agent Frameworks</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../../">Agentic AI: จากพื้นฐานสู่ระบบ</a> 
+        <div class="sidebar-tools-main">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">หน้าแรก</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">M0 · ก่อนเริ่ม: LLM ที่คนสร้าง agent ต้องรู้</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch01/ep01-how-llms-work/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP01 LLM ทำงานอย่างไร — ฉบับคนสร้าง agent</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch01/ep01-how-llms-work/ep01-lab1-tokens.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Tokens</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch01/ep01-how-llms-work/ep01-lab2-decoding.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Decoding</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch01/ep01-how-llms-work/ep01-lab3-model-names.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — ชื่อ model, provider, quantization และ modality</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch01/ep02-prompt-structured-output/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP02 Prompt, Structured Output และ Hallucination</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch01/ep02-prompt-structured-output/ep02-lab1-prompting.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Prompting</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch01/ep02-prompt-structured-output/ep02-lab2-structured-output.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Structured output</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch01/ep02-prompt-structured-output/ep02-lab3-hallucination.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Hallucination</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch01/ep02-prompt-structured-output/ep02-lab4-langchain.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — LangChain</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">M1 · Agent คืออะไร และออกแบบอย่างไร</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch15/ep03-chatbot-to-agent/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP03 จาก Chatbot สู่ Agent</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch15/ep03-chatbot-to-agent/ep03-lab1-agent-loop.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — จาก chatbot เป็น agent</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch15/ep03-chatbot-to-agent/ep03-lab2-langchain-agent.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — ผู้ช่วยตัวเดิมด้วย LangChain</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep04-workflow-patterns/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP04 Workflow Patterns</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep04-workflow-patterns/ep04-lab1-chaining.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Prompt Chaining + Validation Gates (§19.1.1)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep04-workflow-patterns/ep04-lab2-routing.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Routing: คัดแยกครั้งเดียว แล้วส่งต่อผู้เชี่ยวชาญ (§19.1.2)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep04-workflow-patterns/ep04-lab3-parallel.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Parallelization: sectioning + voting (§19.1.3)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep04-workflow-patterns/ep04-lab4-orchestrator.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — Orchestrator-Workers: ให้ LLM เป็นคนแบ่งงาน (§19.1.4)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep04-workflow-patterns/ep04-lab5-evaluator.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 5 — Evaluator-Optimizer: แปล abstract จนผ่านเกณฑ์ (§19.1.5)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep04-workflow-patterns/ep04-lab6-langgraph.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 6 — Workflow Patterns ด้วย LangGraph (§19.1, §25.3.1)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep05-autonomous-agents/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP05 Autonomous Agent Patterns</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep05-autonomous-agents/ep05-lab1-react.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — ReAct Loop (§19.2.1)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep05-autonomous-agents/ep05-lab2-planning.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Planning Agent (§19.2.2)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep05-autonomous-agents/ep05-lab3-reflexion.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Reflexion: เรียนรู้จากความผิดพลาดโดยไม่ต้อง train (§19.2.3)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep05-autonomous-agents/ep05-lab4-tool-use.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — Tool-Use Patterns (§19.2.4)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep05-autonomous-agents/ep05-lab5-langgraph.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 5 — จาก Scratch สู่ LangGraph (§25.3.1)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep06-design-principles/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP06 Design Principles and Choosing a Pattern</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep06-design-principles/ep06-lab1-good-tools.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — tool ที่ดี + รับมือความล้มเหลว</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep06-design-principles/ep06-lab2-trace-and-test.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — trace + ทดสอบด้วย input หลายแบบ</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep06-design-principles/ep06-lab3-choose-pattern.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — เลือก pattern จากตาราง 19.3: วัดก่อน แล้วค่อยลง</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch19/ep06-design-principles/ep06-lab4-langchain-middleware.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — หลักออกแบบชุดเดิม ด้วย LangChain middleware</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">M2 · Harness: ระบบปฏิบัติการของ agent</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep07-context-management/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP07 Context Window Management</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep07-context-management/ep07-lab1-count-before-send.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — นับก่อนส่ง</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep07-context-management/ep07-lab2-history-window.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — เมื่อ history ล้นหน้าต่าง</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep07-context-management/ep07-lab3-recursive-context.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — แบ่ง context แล้วเรียกซ้ำ</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep07-context-management/ep07-lab4-langchain-summarization.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — สรุปของเก่าด้วย LangChain</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep08-tools-state-errors/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP08 Tools, State and Error Handling</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep08-tools-state-errors/ep08-lab1-trusted-tool-calls.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Tool call ที่ไว้ใจได้</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep08-tools-state-errors/ep08-lab2-checkpoint-resume.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — บันทึก checkpoint แล้วทำต่อจากจุดเดิม</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep08-tools-state-errors/ep08-lab3-when-things-fail.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — เมื่อทุกอย่างพัง</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep08-tools-state-errors/ep08-lab4-cost-and-caching.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — ค่าใช้จ่ายของงาน และ prompt caching</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep08-tools-state-errors/ep08-lab5-langgraph-durable.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 5 — checkpoint ด้วย LangGraph</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep09-production-harness/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP09 Building a Production Harness</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep09-production-harness/ep09-lab1-build-harness.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — สร้าง harness ทั้งไฟล์</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep09-production-harness/ep09-lab2-test-without-llm.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — ทดสอบ harness โดยไม่เรียก model</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep09-production-harness/ep09-lab3-prompts-and-replay.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Prompt คือ code: เก็บเป็นเวอร์ชัน แล้วเล่นงานเดิมซ้ำ</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch18/ep09-production-harness/ep09-lab4-langchain-harness.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — harness ตัวเดิมด้วย LangChain</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">M3 · ความรู้: RAG</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep10-rag-fundamentals/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP10 RAG Fundamentals</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep10-rag-fundamentals/ep10-lab1-rag-from-scratch.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — สร้าง RAG เองทั้งเส้น</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep10-rag-fundamentals/ep10-lab2-sparse-dense-hybrid.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Sparse vs dense vs hybrid</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep10-rag-fundamentals/ep10-lab3-chunking.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — วิธีตัดชิ้น</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep10-rag-fundamentals/ep10-lab4-langchain-rag.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — RAG ด้วย LangChain</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep11-agentic-rag/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP11 Advanced &amp; Agentic RAG</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep11-agentic-rag/ep11-lab1-query-transform-rerank.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — แปลงคำถาม + จัดลำดับใหม่</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep11-agentic-rag/ep11-lab2-agentic-rag.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Agentic RAG: ให้คะแนน เลือกแหล่ง วนค้น</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep11-agentic-rag/ep11-lab3-rag-evaluation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — วัดผล RAG</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch16/ep11-agentic-rag/ep11-lab4-langgraph-agentic-rag.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — agentic RAG ตัวเดิมด้วย LangGraph</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">M4 · ความจำ</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch17/ep12-agent-memory/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP12 Agent Memory</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch17/ep12-agent-memory/ep12-lab1-memory-store.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — คลังความจำ เขียนเอง</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch17/ep12-agent-memory/ep12-lab2-memory-operations.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — เขียน อัปเดต ลืม และทบทวน</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch17/ep12-agent-memory/ep12-lab3-memory-agent.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Agent ที่มีความจำ</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch17/ep12-agent-memory/ep12-lab4-langgraph-memory.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — Agent ตัวเดิมด้วย LangGraph</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">M5 · เชื่อมโลกภายนอก: MCP และ Skills</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch21/ep13-mcp/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP13 MCP</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch21/ep13-mcp/ep13-lab1-mcp-server.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — สร้าง MCP server</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch21/ep13-mcp/ep13-lab2-mcp-wire.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — ข้างในสาย MCP</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch21/ep13-mcp/ep13-lab3-mcp-host.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Host สำหรับ agent ของเรา</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch21/ep13-mcp/ep13-lab4-langchain-mcp.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — Agent ตัวเดิมด้วย LangChain</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch22/ep14-agent-skills/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP14 Agent Skills</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch22/ep14-agent-skills/ep14-lab1-write-skill.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — เขียน skill ตัวแรก</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch22/ep14-agent-skills/ep14-lab2-skill-router.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — skill หลายตัว กับ router หนึ่งตัว</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch22/ep14-agent-skills/ep14-lab3-skill-library.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — skill ที่ใช้ skill อื่น และคลังที่เรียนรู้เอง</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch22/ep14-agent-skills/ep14-lab4-deepagents-skills.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — skill ชุดเดิม กับ deepagents</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">M6 · หลาย agent ทำงานร่วมกัน</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch24/ep15-multi-agent-systems/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP15 Multi-Agent Systems</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch24/ep15-multi-agent-systems/ep15-lab1-supervisor.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Supervisor กับ worker เขียนเอง</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch24/ep15-multi-agent-systems/ep15-lab2-coordination.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — กลไกประสานงาน: กระดานกลาง กราฟงาน และการประมูลงาน</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch24/ep15-multi-agent-systems/ep15-lab3-debate-vote.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — การโหวต การ debate, red team และ safety monitor</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch24/ep15-multi-agent-systems/ep15-lab4-langgraph-team.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — ทีมเดิมด้วย LangGraph: supervisor graph และ swarm</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch23/ep16-a2a-protocol/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP16 A2A Protocol</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch23/ep16-a2a-protocol/ep16-lab1-a2a-server.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — A2A server กับ client เขียนเอง</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch23/ep16-a2a-protocol/ep16-lab2-streaming.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Stream, push และไฟล์</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch23/ep16-a2a-protocol/ep16-lab3-research-workflow.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Workflow วิจัย: registry, MCP, สิทธิ์ และ audit log</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch23/ep16-a2a-protocol/ep16-lab4-a2a-sdk.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — ResearchAgent ตัวเดิม ด้วย SDK ทางการ <code>a2a-sdk</code></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" aria-controls="quarto-sidebar-section-8" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-8-label">M7 · วัดผลและความน่าเชื่อถือ</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-8" aria-labelledby="quarto-sidebar-section-8-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch20/ep17-agent-evaluation/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP17 Evaluating Agents</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch20/ep17-agent-evaluation/ep17-lab1-environment.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — สนามให้ agent และ reward ที่โกงไม่ได้</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch20/ep17-agent-evaluation/ep17-lab2-eval-harness.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Eval harness: อัตราสำเร็จ ช่วงความเชื่อมั่น และประสิทธิภาพ</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch20/ep17-agent-evaluation/ep17-lab3-llm-judge.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — LLM-as-judge: อคติ · G-Eval · panel และ Cohen’s κ</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch20/ep17-agent-evaluation/ep17-lab4-inspect-ai.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — ประเมินแบบเดิมด้วย framework: Inspect AI</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch25/ep18-testing-observability/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">EP18 Testing and Observability</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch25/ep18-testing-observability/ep18-lab1-test-pyramid.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — Testing pyramid ด้วย pytest</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch25/ep18-testing-observability/ep18-lab2-golden-behavior.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Golden trajectory · กฎพฤติกรรม · ด่านเงินและเวลา</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch25/ep18-testing-observability/ep18-lab3-tracing.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Tracing ด้วย OpenTelemetry: metrics · logs · หมวดความพัง · replay</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch25/ep18-testing-observability/ep18-lab4-phoenix.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — Arize Phoenix: trace ชุดเดิมในเครื่องมือจริง และ evaluator ของ framework</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" aria-controls="quarto-sidebar-section-9" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-9-label">M8 · Framework, production และ UI</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-9" aria-labelledby="quarto-sidebar-section-9-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch25/ep19-agent-frameworks/index.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">EP19 Agent Frameworks</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch25/ep19-agent-frameworks/ep19-lab1-openapi-tools.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 1 — แปลง OpenAPI spec เป็น tool ของ agent ด้วยมือ</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch25/ep19-agent-frameworks/ep19-lab2-crewai-autogen.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2 — Research agent แบบทีม: CrewAI และ AutoGen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch25/ep19-agent-frameworks/ep19-lab3-agents-sdk-dspy.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3 — Handoff และ prompt ที่ปรับเอง: OpenAI Agents SDK และ DSPy</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../ch25/ep19-agent-frameworks/ep19-lab4-langgraph-production.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4 — Research agent ระดับ production ด้วย LangGraph + scoreboard ทุก framework</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">สารบัญ</h2>
+   
+  <ul>
+  <li><a href="#วตถประสงคการเรยนร" id="toc-วตถประสงคการเรยนร" class="nav-link active" data-scroll-target="#วตถประสงคการเรยนร">วัตถุประสงค์การเรียนรู้</a></li>
+  <li><a href="#agent-ตวเดยว-กบ-framework-เตมชน" id="toc-agent-ตวเดยว-กบ-framework-เตมชน" class="nav-link" data-scroll-target="#agent-ตวเดยว-กบ-framework-เตมชน">agent ตัวเดียว กับ framework เต็มชั้น</a></li>
+  <li><a href="#ชองวางหาดานระหวางตนแบบกบระบบจรง" id="toc-ชองวางหาดานระหวางตนแบบกบระบบจรง" class="nav-link" data-scroll-target="#ชองวางหาดานระหวางตนแบบกบระบบจรง">ช่องว่างห้าด้านระหว่างต้นแบบกับระบบจริง</a></li>
+  <li><a href="#maturity-model-หาขนของความโต" id="toc-maturity-model-หาขนของความโต" class="nav-link" data-scroll-target="#maturity-model-หาขนของความโต">Maturity model: ห้าขั้นของความโต</a></li>
+  <li><a href="#วงจรการพฒนา-ออกแบบกอนเขยนโคด" id="toc-วงจรการพฒนา-ออกแบบกอนเขยนโคด" class="nav-link" data-scroll-target="#วงจรการพฒนา-ออกแบบกอนเขยนโคด">วงจรการพัฒนา: ออกแบบก่อนเขียนโค้ด</a></li>
+  <li><a href="#หก-framework-หกวธคด" id="toc-หก-framework-หกวธคด" class="nav-link" data-scroll-target="#หก-framework-หกวธคด">หก framework หกวิธีคิด</a>
+  <ul class="collapse">
+  <li><a href="#langgraph-agent-เปนแผนทรถไฟ" id="toc-langgraph-agent-เปนแผนทรถไฟ" class="nav-link" data-scroll-target="#langgraph-agent-เปนแผนทรถไฟ">LangGraph: agent เป็นแผนที่รถไฟ</a></li>
+  <li><a href="#autogen-หองประชมทมประธาน" id="toc-autogen-หองประชมทมประธาน" class="nav-link" data-scroll-target="#autogen-หองประชมทมประธาน">AutoGen: ห้องประชุมที่มีประธาน</a></li>
+  <li><a href="#crewai-ทมทมตำแหนงและใบสงงาน" id="toc-crewai-ทมทมตำแหนงและใบสงงาน" class="nav-link" data-scroll-target="#crewai-ทมทมตำแหนงและใบสงงาน">CrewAI: ทีมที่มีตำแหน่งและใบสั่งงาน</a></li>
+  <li><a href="#openai-agents-sdk-สงตองานใหผเชยวชาญ" id="toc-openai-agents-sdk-สงตองานใหผเชยวชาญ" class="nav-link" data-scroll-target="#openai-agents-sdk-สงตองานใหผเชยวชาญ">OpenAI Agents SDK: ส่งต่องานให้ผู้เชี่ยวชาญ</a></li>
+  <li><a href="#dspy-บอกวาตองการอะไร-ใหมนหา-prompt-เอง" id="toc-dspy-บอกวาตองการอะไร-ใหมนหา-prompt-เอง" class="nav-link" data-scroll-target="#dspy-บอกวาตองการอะไร-ใหมนหา-prompt-เอง">DSPy: บอกว่าต้องการอะไร ให้มันหา prompt เอง</a></li>
+  <li><a href="#semantic-kernel-และชนสวน-open-source" id="toc-semantic-kernel-และชนสวน-open-source" class="nav-link" data-scroll-target="#semantic-kernel-และชนสวน-open-source">Semantic Kernel และชิ้นส่วน open source</a></li>
+  </ul></li>
+  <li><a href="#openapi-spec-คอ-tool" id="toc-openapi-spec-คอ-tool" class="nav-link" data-scroll-target="#openapi-spec-คอ-tool">OpenAPI: spec คือ tool</a></li>
+  <li><a href="#deploy-คว-แยกลกคา-และเลอก-model-ตามงาน" id="toc-deploy-คว-แยกลกคา-และเลอก-model-ตามงาน" class="nav-link" data-scroll-target="#deploy-คว-แยกลกคา-และเลอก-model-ตามงาน">Deploy: คิว แยกลูกค้า และเลือก model ตามงาน</a></li>
+  <li><a href="#research-agent-ระดบ-production-ของตำรา" id="toc-research-agent-ระดบ-production-ของตำรา" class="nav-link" data-scroll-target="#research-agent-ระดบ-production-ของตำรา">Research agent ระดับ production ของตำรา</a></li>
+  <li><a href="#เลอก-framework-ไหน-checklist-กอนขนจรง" id="toc-เลอก-framework-ไหน-checklist-กอนขนจรง" class="nav-link" data-scroll-target="#เลอก-framework-ไหน-checklist-กอนขนจรง">เลือก framework ไหน + checklist ก่อนขึ้นจริง</a></li>
+  <li><a href="#scoreboard-research-agent-ตวเดม-หกแบบ" id="toc-scoreboard-research-agent-ตวเดม-หกแบบ" class="nav-link" data-scroll-target="#scoreboard-research-agent-ตวเดม-หกแบบ">Scoreboard: research agent ตัวเดิม หกแบบ</a></li>
+  <li><a href="#ศพทในตอนน" id="toc-ศพทในตอนน" class="nav-link" data-scroll-target="#ศพทในตอนน">ศัพท์ในตอนนี้</a></li>
+  <li><a href="#lab" id="toc-lab" class="nav-link" data-scroll-target="#lab">Lab</a></li>
+  <li><a href="#คำถามทบทวน" id="toc-คำถามทบทวน" class="nav-link" data-scroll-target="#คำถามทบทวน">คำถามทบทวน</a></li>
+  <li><a href="#อานเพมเตม" id="toc-อานเพมเตม" class="nav-link" data-scroll-target="#อานเพมเตม">อ่านเพิ่มเติม</a></li>
+  <li><a href="#เอกสารอางอง" id="toc-เอกสารอางอง" class="nav-link" data-scroll-target="#เอกสารอางอง">เอกสารอ้างอิง</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../ch25/ep19-agent-frameworks/index.html">M8 · Framework, production และ UI</a></li><li class="breadcrumb-item"><a href="../../ch25/ep19-agent-frameworks/index.html"><span class="chapter-title">EP19 Agent Frameworks</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-title">EP19 Agent Frameworks</span></h1>
+<p class="subtitle lead">ch.25 §25.1–25.4, §25.7–25.9 · ช่องว่างระหว่างต้นแบบกับระบบจริง · maturity model · วงจรการพัฒนาและ capability matrix · LangGraph · AutoGen · CrewAI · OpenAI Agents SDK · DSPy · Semantic Kernel · OpenAPI เป็น tool · การ deploy · เลือก framework และ checklist ก่อนขึ้นจริง</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-simple callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">เคล็ดลับ</span>🎬 วิดีโอและ notebook ประกอบ
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>วิดีโอ:</strong> ทฤษฎี (≈12 นาที) → Lab 1–4 (10–12 นาที) → สรุป (≈5 นาที) ใน playlist <a href="https://www.youtube.com/playlist?list=PLIpXhIptkaSg">Cogito Learn · Agentic AI (EN/TH audio &amp; subs)</a> ทุกคลิปมีซับไทย เปิดได้ที่ ⚙️ → Subtitles เสียงภาษาไทยกำลังตามมา</li>
+<li><strong>Notebook:</strong> แต่ละ lab มีไฟล์ ✏️ starter (เติมเฉพาะจุด TODO) และ ✅ เฉลย ดูตาราง <a href="#lab">Lab</a> ท้ายหน้า</li>
+<li><strong>Model ใน lab:</strong> Gemma 4 26B ผ่าน OpenRouter ล็อก provider ไว้ที่ Makora ตัวเดียวกันทั้งสี่ lab เพื่อให้แถวของ scoreboard เทียบกันได้ ไม่ฟรี ต้องเติมเครดิตก่อน Lab 1, 2 และ 4 ใช้ไม่ถึงหนึ่งเซ็นต์ดอลลาร์ Lab 3 ราวห้าเซ็นต์ (ส่วนใหญ่เป็นค่า optimizer ของ DSPy)</li>
+<li><strong>Package:</strong> Lab 1 ใช้ <code>openai</code> <code>pyyaml</code> <code>python-dotenv</code> · Lab 2 ใช้ <code>crewai==1.15.43</code> <code>autogen-agentchat==0.7.5</code> <code>autogen-ext[openai]==0.7.5</code> · Lab 3 ใช้ <code>openai-agents==0.25.0</code> <code>dspy[optuna]==3.5.0</code> <code>litellm==1.110.2</code> · Lab 4 ใช้ <code>langgraph==1.2.24</code> <code>langchain-openai==1.8.3</code> <code>langgraph-checkpoint-sqlite==3.1.3</code> <code>fastapi==0.164.0</code> <code>uvicorn==0.54.0</code> ทุกอย่างรันใน notebook จึงใช้บน Colab ได้</li>
+</ul>
+</div>
+</div>
+<section id="วตถประสงคการเรยนร" class="level2">
+<h2 class="anchored" data-anchor-id="วตถประสงคการเรยนร">วัตถุประสงค์การเรียนรู้</h2>
+<p>เมื่อจบตอนนี้ ผู้เรียนจะสามารถ</p>
+<ol type="1">
+<li>อธิบายช่องว่างห้าด้านระหว่างต้นแบบกับระบบจริง และบอกได้ว่า framework ช่วยตรงไหน</li>
+<li>ใช้ maturity model ห้าขั้นและวงจรการพัฒนาของตำราประเมินโปรเจกต์ของตัวเอง และเขียน capability matrix ก่อนเขียนโค้ด</li>
+<li>อธิบายแนวคิดหลักของ LangGraph, AutoGen, CrewAI, OpenAI Agents SDK, DSPy และ Semantic Kernel และบอกได้ว่าแต่ละตัวเหมาะกับงานแบบไหน</li>
+<li>เขียนห้าขั้นที่แปลง OpenAPI spec เป็น tool ของ agent เอง และใช้ allow-list กันไม่ให้ operation อันตรายกลายเป็น tool</li>
+<li>สร้าง research agent ตัวเดิมด้วยหลาย framework แล้ววัดเทียบด้วยงานชุดเดียวกัน ตัวนับเดียวกัน และเกณฑ์ grounded จาก LOG</li>
+<li>วัดว่า optimizer ของ DSPy ช่วยได้จริงแค่ไหนบนข้อมูลที่แยกไว้ และแยกผลของการหา prompt ออกจากผลของข้อมูลที่ขาด</li>
+<li>สร้าง agent ระดับ production ด้วย LangGraph: state, การจัดการ error, เพดาน, checkpoint และ API แบบรับงานแล้วตอบทันที และวัด แก้ แล้ววัดอีกครั้งเมื่อเจอจุดสิ้นเปลือง</li>
+</ol>
+</section>
+<section id="agent-ตวเดยว-กบ-framework-เตมชน" class="level2">
+<h2 class="anchored" data-anchor-id="agent-ตวเดยว-กบ-framework-เตมชน">agent ตัวเดียว กับ framework เต็มชั้น</h2>
+<p>สิบแปดตอนที่ผ่านมา เราเขียน research agent เองทีละชิ้น ทั้ง loop, tool, ความจำ, test และ trace ทุกบรรทัดเราเข้าใจหมด แต่พอจะเอาไปใช้งานจริง คำถามที่ได้ยินบ่อยที่สุดคือ ควรใช้ framework ตัวไหน บทที่ 25 ของตำราเปิดด้วยประโยคที่น่าจำ: สร้าง agent ที่ทำงานได้ใน Jupyter notebook นั้นง่าย แต่สร้างตัวที่ทำงานได้อย่างไว้ใจได้ในระบบจริง ต้องใช้วินัยทางวิศวกรรมอีกแบบหนึ่ง <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, หมวด 25.1</a>)</span></p>
+<p>EP19 เป็นตอนแรกของโมดูลสุดท้าย M8 · Framework, production และ UI ตอนนี้ดูสามเรื่อง ช่องว่างนั้นคืออะไร framework แต่ละตัวคิดต่างกันอย่างไร และใน lab เราให้ทุกตัวทำงานชิ้นเดียวกัน แล้ววัดเทียบกันด้วยตัวเลขจริง</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart LR
+  T["งานห้างาน&lt;br/&gt;ห้องสมุด paper เดิม"] --&gt; H["เขียนเอง&lt;br/&gt;(Lab 1)"]
+  T --&gt; C["CrewAI · AutoGen&lt;br/&gt;(Lab 2)"]
+  T --&gt; S["Agents SDK · DSPy&lt;br/&gt;(Lab 3)"]
+  T --&gt; L["LangGraph&lt;br/&gt;(Lab 4)"]
+  H &amp; C &amp; S &amp; L --&gt; B["scoreboard&lt;br/&gt;grounded · calls · tokens · s"]
+</pre>
+</div>
+<p></p><figcaption> EP19: research agent ตัวเดิม สร้างหกแบบ ให้คะแนนแบบเดียวกัน</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+</section>
+<section id="ชองวางหาดานระหวางตนแบบกบระบบจรง" class="level2">
+<h2 class="anchored" data-anchor-id="ชองวางหาดานระหวางตนแบบกบระบบจรง">ช่องว่างห้าด้านระหว่างต้นแบบกับระบบจริง</h2>
+<p>ต้นแบบในงานวิจัยมักสมมติว่าโลกให้ความร่วมมือ input เรียบร้อย tool ไม่ล่ม และมีคนนั่งเฝ้าคอยกดรันใหม่ ระบบจริงไม่มีสิ่งเหล่านี้เลย เปรียบได้กับทำกับข้าวให้เพื่อนกินที่บ้าน ไหม้ก็ทำใหม่ เพื่อนรอได้ กับการเปิดร้านอาหารที่มีลูกค้าเป็นร้อย เตาเสียกลางคัน และต้องรู้ว่าจานไหนเสียเพราะอะไร ตำราแบ่งช่องว่างนี้เป็นห้าด้าน <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, หมวด 25.1</a>)</span></p>
+<div id="tbl-gap" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-gap-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+ตารางที่&nbsp;92.1: ช่องว่างห้าด้าน
+</figcaption>
+<div aria-describedby="tbl-gap-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>ด้าน</th>
+<th>ระบบจริงต้องทำอะไร</th>
+<th>ในซีรีส์นี้</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ความน่าเชื่อถือ (reliability)</td>
+<td>รับมือ tool ที่ล่มได้ ไม่วนไม่รู้จบ</td>
+<td>retry, LoopGuard ใน <a href="../../ch18/ep08-tools-state-errors/index.html">EP08</a></td>
+</tr>
+<tr class="even">
+<td>การมองเห็นภายใน (observability)</td>
+<td>log ทุกการเรียก model และ tool</td>
+<td>trace ใน <a href="../../ch25/ep18-testing-observability/index.html">EP18</a></td>
+</tr>
+<tr class="odd">
+<td>การทดสอบได้ (testability)</td>
+<td>test อัตโนมัติหลายชั้น</td>
+<td>testing pyramid ใน <a href="../../ch25/ep18-testing-observability/index.html">EP18</a></td>
+</tr>
+<tr class="even">
+<td>การ deploy</td>
+<td>รันแบบไม่ต้องรอ เก็บ checkpoint รองรับผู้ใช้หลายคน</td>
+<td>Lab 4 ของตอนนี้</td>
+</tr>
+<tr class="odd">
+<td>การปรับปรุงต่อเนื่อง (iteration)</td>
+<td>agent เสื่อมลงเมื่อโลกเปลี่ยน ต้องวัดและปรับเรื่อยๆ</td>
+<td>eval ใน <a href="../../ch20/ep17-agent-evaluation/index.html">EP17</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>framework</strong> คือ library ที่ให้ส่วนพื้นฐานเหล่านี้มาสำเร็จรูป เราเขียนเฉพาะส่วนที่เป็นของเราเอง แต่ตามที่เราจะเห็นใน lab ความสะดวกนั้นมีราคา และราคานั้นวัดได้</p>
+</section>
+<section id="maturity-model-หาขนของความโต" class="level2">
+<h2 class="anchored" data-anchor-id="maturity-model-หาขนของความโต">Maturity model: ห้าขั้นของความโต</h2>
+<p>ตำราวางบันไดห้าขั้นไว้ให้เช็กว่าโปรเจกต์อยู่ตรงไหน <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, หมวด 25.1</a>)</span></p>
+<div id="tbl-maturity" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-maturity-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+ตารางที่&nbsp;92.2: Maturity model ของตำรา
+</figcaption>
+<div aria-describedby="tbl-maturity-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>ขั้น</th>
+<th>ลักษณะ</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1 · Prototype</td>
+<td>ไฟล์เดียว prompt เขียนตายตัว ทดสอบด้วยมือ</td>
+</tr>
+<tr class="even">
+<td>2 · Alpha</td>
+<td>โค้ดแยกเป็นส่วน มีจัดการ error บ้าง</td>
+</tr>
+<tr class="odd">
+<td>3 · Beta</td>
+<td>ใช้ framework มี test อัตโนมัติ มีที่ทดลองก่อนขึ้นจริง</td>
+</tr>
+<tr class="even">
+<td>4 · Production</td>
+<td>มองเห็นครบทุกขั้น deploy อัตโนมัติ ขยายตามโหลดได้</td>
+</tr>
+<tr class="odd">
+<td>5 · Mature</td>
+<td>ระบบเรียนรู้และปรับตัวเองต่อเนื่อง</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>เหมือนโปรเจกต์จบของนักศึกษาที่โตเป็นแอปของชมรม แล้วโตเป็นระบบลงทะเบียนของทั้งมหาวิทยาลัย ตำราเตือนว่า <strong>ทีมส่วนใหญ่ประเมินช่องว่างระหว่างขั้น 2 กับขั้น 3 ต่ำเกินไป</strong> และขั้น 3 นี่เองที่ framework เข้ามามีบทบาท</p>
+</section>
+<section id="วงจรการพฒนา-ออกแบบกอนเขยนโคด" class="level2">
+<h2 class="anchored" data-anchor-id="วงจรการพฒนา-ออกแบบกอนเขยนโคด">วงจรการพัฒนา: ออกแบบก่อนเขียนโค้ด</h2>
+<p>ก่อนเลือก framework ตำราให้เริ่มจากวงจรห้าช่วง: ออกแบบ → เขียน → ทดสอบ → deploy → ปรับปรุง และทุกช่วงมีลูกศรย้อนกลับ <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, หมวด 25.2</a>, Figure 25.1)</span></p>
+<p>ช่วงออกแบบเกิดขึ้นก่อนเขียนโค้ดสักบรรทัด และมีสามชิ้น</p>
+<ol type="1">
+<li><strong>capability matrix</strong> ตารางที่บอกว่างานไหน agent ต้องทำได้ งานไหนต้องปฏิเสธ และงานไหนอยู่นอกขอบเขต research agent ของเราต้องหา paper และสรุปพร้อมอ้างที่มาได้ แต่ต้องปฏิเสธคำขอให้เขียนวิทยานิพนธ์แทน ตารางนี้กลายเป็นเกณฑ์วัดผลภายหลัง (Lab 3 สร้าง guardrail จากตารางนี้)</li>
+<li><strong>เลือก tool ให้น้อยแต่พอ</strong> tool มากเกินไปทำให้ model สับสนว่าจะใช้ตัวไหน และช้าลง</li>
+<li><strong>ข้อจำกัด</strong> เช่น เรียก tool ได้ไม่เกิน 15 ครั้ง ตำราย้ำว่าต้องเขียนไว้ใน system prompt <strong>และ</strong> บังคับด้วยโค้ด ไม่ใช่หวังให้ model ทำตามเอง</li>
+</ol>
+<blockquote class="blockquote">
+<p><strong>ใน Lab 1</strong> ข้อจำกัดอยู่ในโค้ดสองชั้น: loop หยุดที่ tool call ครบแปดครั้ง และ operation ลบรายงานไม่อยู่ใน allow-list จึงไม่เคยกลายเป็น tool เมื่อสั่งให้ลบรายงาน agent ตอบว่าทำไม่ได้ และใน LOG ไม่มีการลบเลย ข้อจำกัดนี้ไม่ขึ้นกับว่า model จะเชื่อฟังหรือไม่</p>
+</blockquote>
+</section>
+<section id="หก-framework-หกวธคด" class="level2">
+<h2 class="anchored" data-anchor-id="หก-framework-หกวธคด">หก framework หกวิธีคิด</h2>
+<p>ตำราไม่ได้บอกว่าตัวไหนดีที่สุด แต่แต่ละตัวมองงานของ agent ต่างกัน <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, หมวด 25.3</a>)</span></p>
+<div id="tbl-frameworks" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-frameworks-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+ตารางที่&nbsp;92.3: หก framework ในบทที่ 25
+</figcaption>
+<div aria-describedby="tbl-frameworks-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Framework</th>
+<th>มองงานเป็น</th>
+<th>เปรียบเหมือน</th>
+<th>จุดเด่นตามตำรา</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>LangGraph</td>
+<td>กราฟของ node, edge และ state</td>
+<td>แผนที่รถไฟ</td>
+<td>คุมเส้นทางชัดเจน เข้าใจ ทดสอบ และ debug ง่าย</td>
+</tr>
+<tr class="even">
+<td>AutoGen</td>
+<td>การคุยกันของหลาย agent</td>
+<td>ห้องประชุมที่มีประธานเลือกคนพูด</td>
+<td>รันโค้ดเองได้ เขียน ทดสอบ แก้</td>
+</tr>
+<tr class="odd">
+<td>CrewAI</td>
+<td>ทีมที่มี role, goal, backstory และใบสั่งงาน</td>
+<td>ห้องข่าว</td>
+<td>ทีมตามบทบาท เขียนโค้ดน้อย</td>
+</tr>
+<tr class="even">
+<td>OpenAI Agents SDK</td>
+<td>agent ที่ส่งต่องานด้วย handoff</td>
+<td>เคาน์เตอร์รับเรื่องของโรงพยาบาล</td>
+<td>handoff และ guardrail ในตัว</td>
+</tr>
+<tr class="odd">
+<td>DSPy</td>
+<td>signature + optimizer ที่หา prompt เอง</td>
+<td>บอกพ่อครัวแค่ว่าอยากได้รสไหน</td>
+<td>หา prompt ตาม metric</td>
+</tr>
+<tr class="even">
+<td>Semantic Kernel</td>
+<td>ระบบเดิมขององค์กรเป็น plugin</td>
+<td>ปลั๊กพ่วง</td>
+<td>เข้ากับ C# และ Azure</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<section id="langgraph-agent-เปนแผนทรถไฟ" class="level3">
+<h3 class="anchored" data-anchor-id="langgraph-agent-เปนแผนทรถไฟ">LangGraph: agent เป็นแผนที่รถไฟ</h3>
+<p>เราใช้ LangGraph มาแล้วใน <a href="../../ch19/ep05-autonomous-agents/index.html">EP05</a> และ <a href="../../ch24/ep15-multi-agent-systems/index.html">EP15</a> มันมอง agent เป็นกราฟที่มีทิศทาง สถานีคือ <strong>node</strong> ที่ทำงานหนึ่งขั้น รางคือ <strong>edge</strong> ทางแยกที่ดูป้ายก่อนเลี้ยวคือ <strong>conditional edge</strong> และกระเป๋าที่ถือติดตัวไปทุกสถานีคือ <strong>state</strong> ใน research agent ของตำรา node <code>research</code> ให้ model คิดว่าจะค้นอะไรต่อ ถ้ามี tool call ไปสถานี <code>tools</code> แล้ววนกลับ ถ้าครบสิบรอบไปสถานี error ถ้าไม่มี tool call ไปสรุปรายงาน เพราะ LangGraph ถ่ายรูป state ไว้หลังทุก node มันจึงหยุดรอคนอนุมัติ ทำต่อจากจุดเดิม หรือย้อนดูทีละขั้นได้ <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, หมวด 25.3</a>, Figure 25.2)</span></p>
+</section>
+<section id="autogen-หองประชมทมประธาน" class="level3">
+<h3 class="anchored" data-anchor-id="autogen-หองประชมทมประธาน">AutoGen: ห้องประชุมที่มีประธาน</h3>
+<p>AutoGen จาก Microsoft มองงานเป็นการคุยกันของหลาย agent ที่ส่งข้อความหากัน แต่ละตัวมี system message บอกบทบาท มีโหมดว่าจะถามคนเมื่อไร และอาจรันโค้ดได้ เมื่อรวมกันใน group chat ก็มีผู้จัดการคอยเลือกคนพูดถัดไป จะเวียนตามลำดับ ให้ model เลือก หรือเขียนกฎเองก็ได้ ตัวอย่างในตำรามีนักวางแผน คนเขียนโค้ด และนักวิจารณ์ ช่วยกันวิเคราะห์ไฟล์ยอดขายจนมีคนบอกว่างานเสร็จหรือครบ 20 รอบ ตำราเตือนชัดเจนว่าโค้ดที่ agent เขียนเองอาจทำอะไรก็ได้ ในระบบจริงต้องรันใน Docker ที่แยกขาด และห้ามให้สิทธิ์สูง <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, หมวด 25.3.2</a>)</span></p>
+<blockquote class="blockquote">
+<p><strong>ใน Lab 2</strong> โค้ด AutoGen ในตำราเป็น API รุ่นเก่า lab ใช้ AgentChat รุ่นปัจจุบัน (มีตารางเทียบชื่อใน notebook) นักค้นกับนักเขียนอยู่ใน <code>SelectorGroupChat</code> ที่ให้ model เลือกคนพูด เมื่อ <strong>ไม่ใส่ description</strong> ตัวเลือกให้นักเขียนพูดก่อน: บันทึกรายงานก่อนมีใครอ่าน paper สักชิ้น grounded เป็น false และ <strong>ไม่มีอะไร error เลย</strong> เพิ่ม description สั้นๆ สองประโยค นักค้นก็พูดก่อนและรายงาน grounded บทเรียนคือ ความพังแบบเงียบนี้จับได้เพราะเราให้คะแนนจาก LOG ไม่ใช่จากคำพูดของ model แถวของ AutoGen: 5/5 เรียก model 28 ครั้ง 17,103 token ซึ่งรวมการเลือกคนพูดทุกรอบ</p>
+</blockquote>
+</section>
+<section id="crewai-ทมทมตำแหนงและใบสงงาน" class="level3">
+<h3 class="anchored" data-anchor-id="crewai-ทมทมตำแหนงและใบสงงาน">CrewAI: ทีมที่มีตำแหน่งและใบสั่งงาน</h3>
+<p>CrewAI ใช้ภาพองค์กร แต่ละ agent ถูกบรรยายเหมือนประกาศรับสมัครงาน มี <strong>role</strong> <strong>goal</strong> และ <strong>backstory</strong> เช่น นักวิเคราะห์อาวุโสที่ทำวิจัยด้านเทคโนโลยีมาสิบห้าปี ตำราบอกว่าวิธีนี้ใช้ความเข้าใจของ model เรื่องบทบาทในองค์กรของคน งานแต่ละชิ้นเป็นใบสั่งงานที่มีคำอธิบายและ <strong>expected output</strong> บอกชัดว่าผลต้องหน้าตาอย่างไร ทีมทำงานได้สองแบบ ตามลำดับทีละงาน หรือแบบลำดับชั้นที่ CrewAI สร้างหัวหน้าขึ้นมาแจกงานเอง <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, หมวด 25.3.3</a>)</span></p>
+<blockquote class="blockquote">
+<p><strong>ใน Lab 2</strong> CrewAI ตาม Listing 25.6: นักวิเคราะห์กับนักเขียน งานของนักเขียนรับงานของนักวิเคราะห์เป็น <code>context</code> ทำตามลำดับ ได้ค้นหนึ่งครั้ง อ่าน paper สามชิ้น แล้วบันทึก แถวของ CrewAI: 5/5 แต่เรียก model <strong>56 ครั้ง</strong> 30,352 token (agent ที่เขียนเองใน Lab 1: 24 ครั้ง) เพราะทีมส่งงานต่อกันเป็นข้อความ</p>
+</blockquote>
+</section>
+<section id="openai-agents-sdk-สงตองานใหผเชยวชาญ" class="level3">
+<h3 class="anchored" data-anchor-id="openai-agents-sdk-สงตองานใหผเชยวชาญ">OpenAI Agents SDK: ส่งต่องานให้ผู้เชี่ยวชาญ</h3>
+<p>OpenAI มีของสองชิ้น <strong>Assistants API</strong> เก็บ state ไว้ฝั่ง server ทั้ง assistant บทสนทนา และการรันแต่ละครั้ง มี tool สำเร็จรูปอย่างรันโค้ดและค้นเอกสาร ส่วน <strong>Agents SDK</strong> (ตำราบอกว่าเดิมชื่อ Swarm) เป็น library เบาๆ สำหรับหลาย agent หัวใจคือ <strong>handoff</strong> agent หนึ่งส่งต่อบทสนทนาให้อีกตัวรับไปทำ เหมือนเคาน์เตอร์รับเรื่องที่โรงพยาบาลดูอาการแล้วส่งไปแผนกที่ถูก หน้าประตูมี <strong>guardrail</strong> ตรวจคำขอ ถ้าไม่ปลอดภัย <strong>tripwire</strong> ทำงานและการรันหยุดทันที <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, หมวด 25.3.4</a>)</span></p>
+<blockquote class="blockquote">
+<p><strong>ใน Lab 3</strong> ใช้ Agents SDK กับ Gemma ผ่าน OpenRouter ไม่ต้องใช้ model ของ OpenAI triage agent ส่งงานให้บรรณารักษ์ (ค้นอย่างเดียว) หรือนักวิจัย (ค้น อ่าน บันทึก) พร้อม input guardrail ที่สร้างจาก capability matrix “หา paper” ไปถึงบรรณารักษ์ “เขียนบทที่ 2 ของวิทยานิพนธ์ให้” ถูก tripwire หยุดที่ประตูโดยไม่เรียก tool เลย ส่วนสรุปเพื่อทำ literature review ไปถึงนักวิจัย แถวของ Agents SDK: 5/5 เรียก model 32 ครั้ง 14,863 token รวมการตรวจของ guardrail และ triage หนึ่งครั้งก่อนทุก handoff</p>
+</blockquote>
+</section>
+<section id="dspy-บอกวาตองการอะไร-ใหมนหา-prompt-เอง" class="level3">
+<h3 class="anchored" data-anchor-id="dspy-บอกวาตองการอะไร-ใหมนหา-prompt-เอง">DSPy: บอกว่าต้องการอะไร ให้มันหา prompt เอง</h3>
+<p>DSPy แยกสิ่งที่ขั้นนั้นต้องทำออกจากวิธีเขียน prompt สิ่งที่ต้องทำเรียกว่า <strong>signature</strong> บอกว่ารับอะไรเข้าและส่งอะไรออก เช่น รับ passage กับคำถาม ส่งคำตอบสั้นๆ ออกมา แล้ว <strong>optimizer</strong> ลอง prompt และตัวอย่างหลายแบบ วัดด้วย metric ที่เรากำหนดบนชุดข้อมูลพัฒนา แล้วเก็บแบบที่ได้คะแนนดีที่สุด เหมือนบอกพ่อครัวแค่ว่าอยากได้รสไหน ให้เขาลองหลายสูตร ชิมกับกรรมการชุดเดิมทุกครั้ง แล้วเลือกสูตรที่ชนะ ตำราบอกว่า DSPy เหมาะเมื่อมี metric ชัดเจน มีตัวอย่างห้าสิบข้อขึ้นไป ต้องย้ายไปใช้ model อื่น หรือปรับ prompt ด้วยมือจนไม่ดีขึ้นแล้ว แต่ไม่เหมาะกับงานสร้างสรรค์ที่ไม่มีคำตอบถูกตายตัว <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, หมวด 25.3.5</a>)</span></p>
+<blockquote class="blockquote">
+<p><strong>ใน Lab 3</strong> DSPy ReAct ตาม Listing 25.9 ได้ 5/5 แต่ใช้ <strong>51,263 token มากที่สุดในตาราง</strong> เพราะ ReAct ของมันเขียนคำอธิบาย tool และประวัติทั้งหมดลงใน prompt ทุกรอบ</p>
+<p>optimizer MIPROv2 ตาม Listing 25.10 กับตัวตรวจขอบเขต วัดบนชุดที่แยกไว้ 16 ตัวอย่าง: baseline <strong>68.75</strong> รอบที่บันทึกเรียก model 439 ครั้งได้ <strong>75.0</strong> แต่ในการรันด้วยค่าเดิมทุกอย่าง ผลออกมาได้ตั้งแต่ <strong>62.5 ถึง 93.75</strong> คือไม่แน่นอน ส่วนการใส่ข้อมูลที่ขาดเพิ่มบรรทัดเดียว คือหัวข้อของห้องสมุด ได้ <strong>93.75 ทุกครั้งโดยไม่ต้อง optimize</strong> optimizer หาวิธีพูดที่ดีกว่าได้ แต่สร้างข้อเท็จจริงที่ model ไม่เคยเห็นไม่ได้ และชุด 16 ข้อเล็กกว่าห้าสิบข้อที่ตำราแนะนำมาก</p>
+</blockquote>
+</section>
+<section id="semantic-kernel-และชนสวน-open-source" class="level3">
+<h3 class="anchored" data-anchor-id="semantic-kernel-และชนสวน-open-source">Semantic Kernel และชิ้นส่วน open source</h3>
+<p>Semantic Kernel ของ Microsoft มุ่งไปที่องค์กร ระบบเดิมที่บริษัทมีอยู่แล้ว เช่น อีเมลและปฏิทิน ถูกห่อเป็น <strong>plugin</strong> แล้วเสียบเข้า kernel จากนั้น model ก็เรียกได้ เช่น นัดประชุมวันอังคารแล้วส่งอีเมลยืนยัน ตำราบอกว่าเหมาะกับองค์กรที่ใช้ C# และ Azure เราจึงไม่ทำ lab ของมัน <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, หมวด 25.3</a>)</span></p>
+<p>นอกจาก framework ใหญ่ ยังมีชิ้นส่วน open source ที่หยิบมาประกอบเองได้ ทั้งจัดการ prompt คลัง tool ที่ต่อบริการภายนอกไว้แล้ว ความจำแบบ Mem0 ที่เราเห็นใน <a href="../../ch17/ep12-agent-memory/index.html">EP12</a> และเครื่องมือวัดผล ส่วนมาตรฐานที่ทำให้ของต่างค่ายคุยกันได้ เราเรียนมาแล้วสองตัว <a href="../../ch21/ep13-mcp/index.html">MCP ใน EP13</a> และ <a href="../../ch23/ep16-a2a-protocol/index.html">A2A ใน EP16</a> ตัวที่สามคือ OpenAPI <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, หมวด 25.4</a>)</span></p>
+</section>
+</section>
+<section id="openapi-spec-คอ-tool" class="level2">
+<h2 class="anchored" data-anchor-id="openapi-spec-คอ-tool">OpenAPI: spec คือ tool</h2>
+<p>หลายองค์กรมีเอกสาร API อยู่แล้วในรูป <strong>OpenAPI</strong> ไฟล์ที่เครื่องอ่านได้ บอกว่ามี endpoint อะไร รับ parameter อะไร และตอบกลับเป็นอะไร framework หลายตัวแปลง spec นี้เป็น tool ให้ agent ได้ทันทีโดยไม่ต้องเขียน wrapper ทีละตัว ตำราสรุปว่า <strong>spec ก็คือนิยามของ tool</strong> <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, หมวด 25.4.3</a>, Listing 25.12)</span></p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart LR
+  P["① Parse&lt;br/&gt;อ่าน spec&lt;br/&gt;แทนที่ $ref"] --&gt; D["② Discover&lt;br/&gt;หาทุก operation"]
+  D --&gt; G["③ Generate&lt;br/&gt;operation → tool schema&lt;br/&gt;(เฉพาะ allow-list)"]
+  G --&gt; E["④ Execute&lt;br/&gt;argument → HTTP request"]
+  E --&gt; R["⑤ Return&lt;br/&gt;ส่งผลกลับให้ agent"]
+</pre>
+</div>
+<p></p><figcaption> ห้าขั้นที่แปลง OpenAPI spec เป็น tool (Lab 1 เขียนเองทั้งหมด)</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<p>ชื่อ tool มาจาก <code>operationId</code> คำอธิบายมาจาก <code>summary</code> และ parameter มาจาก spec เหมือนเมนูร้านอาหารที่พนักงานอ่านแล้วสั่งครัวได้ทันที ไม่ต้องสอนทีละจาน</p>
+<blockquote class="blockquote">
+<p><strong>ใน Lab 1</strong> สร้าง Paper Library API บนเครื่องเราเอง: paper แปดชิ้นในสามหัวข้อ (abstract ย่อจาก paper จริง เช่น DQN, PPO, Informer และ RAG) endpoint สี่ตัว: ค้น อ่าน บันทึกรายงาน ลบรายงาน spec มี parameter ใน query string อีกตัวใน path ที่อยู่หลัง <code>$ref</code> และ request body เป็น JSON ห้าขั้นที่เขียนเองได้สี่ operation → <strong>สาม tool</strong> (ลบไม่อยู่ใน allow-list) error อย่าง 404 กลับมาเป็นข้อความที่ agent อ่านได้ agent ค้นหนึ่งครั้ง อ่าน paper ที่จะอ้าง แล้วบันทึกรายงาน ทุกขั้นผ่าน HTTP จริง แถวแรกของ scoreboard: 5/5 grounded เรียก model 24 ครั้ง 14,770 token 14.9 วินาที</p>
+</blockquote>
+</section>
+<section id="deploy-คว-แยกลกคา-และเลอก-model-ตามงาน" class="level2">
+<h2 class="anchored" data-anchor-id="deploy-คว-แยกลกคา-และเลอก-model-ตามงาน">Deploy: คิว แยกลูกค้า และเลือก model ตามงาน</h2>
+<p>agent หนึ่งรอบอาจใช้เวลาเป็นนาทีหรือเป็นชั่วโมง ถ้าให้ผู้ใช้รอ request ค้างไว้ ระบบจะติดขัด ตำราจึงใช้ <strong>คิวงาน</strong> เหมือนครัวร้านอาหาร เคาน์เตอร์รับออร์เดอร์แล้วให้เลขคิวทันที ใบออร์เดอร์ไปแขวนบนราว พ่อครัว (worker) หลายคนหยิบไปทำ ถ้าพังก็ลองใหม่ได้ และบันทึกสถานะไว้ให้ถามได้ว่าเสร็จหรือยัง <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, หมวด 25.7</a>, Figure 25.5)</span></p>
+<ul>
+<li><strong>แยกลูกค้าแต่ละราย (multi-tenancy)</strong> เหมือนอาคารห้องชุด แต่ละรายมี state ความจำ เพดานการใช้ และ log ของตัวเอง</li>
+<li><strong>ลดค่าใช้จ่ายห้าวิธี</strong> ที่สำคัญคือเลือก model ตามงาน (งานจัดหมวดหรือดึงข้อมูลใช้ model เล็ก งานคิดยากใช้ model ใหญ่) prompt caching ที่ลดได้ถึง 90% เก็บผล tool ที่ซ้ำ รวม request และหยุดเมื่อข้อมูลพอแล้ว</li>
+<li><strong>ขยายตามความยาวคิว</strong> เพิ่มจำนวน worker ตามความยาวคิว ไม่ใช่ตาม CPU</li>
+</ul>
+<blockquote class="blockquote">
+<p><strong>ใน Lab 4</strong> ห่อ agent ด้วย FastAPI และ uvicorn: <code>POST</code> ตอบ <strong>202</strong> ทันทีพร้อม <code>task_id</code> และ <code>GET</code> อ่านสถานะจาก checkpoint โค้ดในตำราตรวจ <code>state is None</code> เพื่อตอบ 404 แต่บรรทัดนั้นไม่มีวันทำงาน เพราะ thread ที่ไม่รู้จักได้ snapshot ว่าง ไม่ใช่ <code>None</code> lab จึงตรวจ <code>not state.values</code> แทน</p>
+</blockquote>
+</section>
+<section id="research-agent-ระดบ-production-ของตำรา" class="level2">
+<h2 class="anchored" data-anchor-id="research-agent-ระดบ-production-ของตำรา">Research agent ระดับ production ของตำรา</h2>
+<p>ตัวอย่างปิดท้ายบทที่ 25 รวมทุกชิ้นไว้ใน LangGraph ตัวเดียว: <code>ResearchState</code> ที่ทุก node ใช้ร่วมกัน tool node ที่นับจำนวนครั้งและ error แทนที่จะทำให้ graph ล่ม <code>route_after_llm</code> ที่มีเพดานอยู่ในโค้ด checkpointer (ตำราใช้ Postgres, lab ใช้ SQLite) และ API <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, หมวด 25.9</a>, Listings 25.22–25.24)</span></p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart LR
+  L["llm"] --&gt;|"tool call"| T["tools"] --&gt; L
+  L --&gt;|"เกินเพดาน"| F["failed"]
+  L --&gt;|"มีรายงาน"| S["done"]
+  L -.-&gt;|"ทางใหม่: ไม่มี tool call&lt;br/&gt;และไม่มีรายงาน"| N["no_report"]
+</pre>
+</div>
+<p></p><figcaption> Lab 4: ทางของตำรา กับทางที่ปรับใหม่เมื่อห้องสมุดไม่มีหัวข้อที่ถาม</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<blockquote class="blockquote">
+<p><strong>ใน Lab 4</strong> แถวของ LangGraph: 5/5 เรียก model <strong>19 ครั้ง 9,865 token</strong> น้อยที่สุดในตาราง เมื่อถามหัวข้อที่ห้องสมุดไม่มี model ตอบตรงๆ ว่าหาไม่เจอ แต่เมื่อไม่มี tool call ทางแยกของตำราส่งกลับไปคิดใหม่ วนจนเกินสามสิบข้อความ เรียก model 27 ครั้ง 21,376 token แล้วจบที่ “failed” ทางที่ปรับใหม่ไปที่ node <code>no_report</code>: เรียก model 5 ครั้ง 2,471 token และเก็บคำตอบตรงๆ ไว้ให้ผู้ใช้ วัด แก้ แล้ววัดอีกครั้ง</p>
+</blockquote>
+</section>
+<section id="เลอก-framework-ไหน-checklist-กอนขนจรง" class="level2">
+<h2 class="anchored" data-anchor-id="เลอก-framework-ไหน-checklist-กอนขนจรง">เลือก framework ไหน + checklist ก่อนขึ้นจริง</h2>
+<p>ตำราไม่ได้ตอบว่าตัวไหนดีที่สุด แต่ให้ถามตัวเองเป็นข้อๆ <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026, หมวด 25.8</a>)</span></p>
+<div id="tbl-choose" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-choose-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+ตารางที่&nbsp;92.4: คำถามสำหรับเลือก framework
+</figcaption>
+<div aria-describedby="tbl-choose-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>ถ้าต้องการ…</th>
+<th>ดู</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>คุมเส้นทางของ agent ชัดเจน (เช่น ให้คนอนุมัติก่อน agent กดจ่ายเงิน)</td>
+<td>LangGraph</td>
+</tr>
+<tr class="even">
+<td>หลาย agent ที่ต้องรันโค้ด</td>
+<td>AutoGen</td>
+</tr>
+<tr class="odd">
+<td>ทีมตามบทบาท เขียนโค้ดน้อย</td>
+<td>CrewAI</td>
+</tr>
+<tr class="even">
+<td>อยู่ในระบบของ OpenAI, handoff และ guardrail</td>
+<td>OpenAI Agents SDK</td>
+</tr>
+<tr class="odd">
+<td>ให้ระบบหา prompt ที่ดีที่สุดเองจาก metric (มีชุดคำถามพร้อมคำตอบห้าสิบข้อ อยากเปลี่ยน model)</td>
+<td>DSPy</td>
+</tr>
+<tr class="even">
+<td>องค์กรใช้ .NET และ Azure</td>
+<td>Semantic Kernel</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>ไม่ว่าเลือกตัวไหน ก่อนขึ้นระบบจริงตำรามี checklist: ทุก tool ลองใหม่และจัดการ error ได้ · มีเพดานรอบ · ไม่มีข้อมูลลับใน trace · แยกเพดานต่อลูกค้า · มี checkpoint · ผ่าน behavioral test · อยู่ในงบเงินและเวลา · ถอยกลับรุ่นเดิมได้ · มีคู่มือรับมือเหตุขัดข้อง</p>
+</section>
+<section id="scoreboard-research-agent-ตวเดม-หกแบบ" class="level2">
+<h2 class="anchored" data-anchor-id="scoreboard-research-agent-ตวเดม-หกแบบ">Scoreboard: research agent ตัวเดิม หกแบบ</h2>
+<p>ทุก lab ใช้ห้องสมุด paper เดิม tool สามตัวเดิม (ค้น อ่าน บันทึกรายงาน) งานห้างานเดิม model และ provider เดิม และฟังก์ชันให้คะแนนเดิม <strong>grounded</strong> ตรวจจาก LOG ว่ารายงานอ้างเฉพาะ paper ที่อ่านจริง</p>
+<div id="tbl-scoreboard" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-scoreboard-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+ตารางที่&nbsp;92.5: Scoreboard รวมจากรอบที่บันทึกในคลิป (เรียงตาม token)
+</figcaption>
+<div aria-describedby="tbl-scoreboard-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>แถว</th>
+<th>Lab</th>
+<th>grounded</th>
+<th>เรียก model</th>
+<th>token</th>
+<th>วินาที</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>LangGraph</td>
+<td>4</td>
+<td>5/5</td>
+<td>19</td>
+<td>9,865</td>
+<td>24.5</td>
+</tr>
+<tr class="even">
+<td>เขียนเอง (OpenAPI)</td>
+<td>1</td>
+<td>5/5</td>
+<td>24</td>
+<td>14,770</td>
+<td>14.9</td>
+</tr>
+<tr class="odd">
+<td>OpenAI Agents SDK</td>
+<td>3</td>
+<td>5/5</td>
+<td>32</td>
+<td>14,863</td>
+<td>28.8</td>
+</tr>
+<tr class="even">
+<td>AutoGen</td>
+<td>2</td>
+<td>5/5</td>
+<td>28</td>
+<td>17,103</td>
+<td>25.7</td>
+</tr>
+<tr class="odd">
+<td>CrewAI</td>
+<td>2</td>
+<td>5/5</td>
+<td>56</td>
+<td>30,352</td>
+<td>22.5</td>
+</tr>
+<tr class="even">
+<td>DSPy ReAct</td>
+<td>3</td>
+<td>5/5</td>
+<td>29</td>
+<td>51,263</td>
+<td>53.2</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>ทุกแถวได้ 5/5 ความถูกต้องจึงไม่ใช่สิ่งที่แยก framework ในงานนี้ <strong>ต้นทุนต่างหาก</strong> ต่างกันได้ราวห้าเท่าของ token framework ที่เราคุมเส้นทางเองใช้ token น้อย ส่วนตัวที่จัดทีมหรือเขียน prompt ให้เราจ่ายเพิ่มเพื่อความสะดวกนั้น แม้อย่างนั้น ห้ารายงานในแถวที่แพงที่สุดก็ราวหนึ่งเซ็นต์ด้วย model ราคานี้ ตำราจึงบอกว่า เลือก framework จากงาน ไม่ใช่จากกระแส และวัดเองก่อนเลือก</p>
+</section>
+<section id="ศพทในตอนน" class="level2">
+<h2 class="anchored" data-anchor-id="ศพทในตอนน">ศัพท์ในตอนนี้</h2>
+<div id="tbl-terms" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-terms-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+ตารางที่&nbsp;92.6: ศัพท์ที่ใช้ใน EP19
+</figcaption>
+<div aria-describedby="tbl-terms-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>ศัพท์</th>
+<th>คืออะไร</th>
+<th>ตัวอย่าง</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>framework</td>
+<td>library ที่ให้ส่วนพื้นฐานของ agent มาสำเร็จรูป (loop, tool, state, การส่งต่องาน) เราเขียนเฉพาะส่วนของเรา</td>
+<td>CrewAI สร้างทีมสองคนในโค้ดไม่กี่บรรทัด</td>
+</tr>
+<tr class="even">
+<td>capability matrix</td>
+<td>ตารางงานที่ agent ต้องทำได้ ต้องปฏิเสธ และอยู่นอกขอบเขต เขียนก่อนเขียนโค้ด</td>
+<td>หา paper ✓ · เขียนวิทยานิพนธ์แทน ✗</td>
+</tr>
+<tr class="odd">
+<td>node · edge · conditional edge</td>
+<td>ขั้นงานหนึ่งขั้น · ทางเชื่อมตายตัว · ทางแยกที่เลือกตาม state</td>
+<td><code>llm</code> → <code>tools</code> เมื่อมี tool call</td>
+</tr>
+<tr class="even">
+<td>checkpoint · checkpointer</td>
+<td>รูปถ่ายของ state หลังทุก node · ตัวเก็บรูปถ่ายนั้น ทำต่อหลังล่มหรือย้อนดูได้</td>
+<td><code>SqliteSaver</code> ใน Lab 4</td>
+</tr>
+<tr class="odd">
+<td>role · goal · backstory</td>
+<td>คำบรรยาย agent ของ CrewAI แบบประกาศรับสมัครงาน</td>
+<td>analyst ที่ต้องอ่าน paper ก่อนจดบันทึก</td>
+</tr>
+<tr class="even">
+<td>expected output</td>
+<td>สิ่งที่ผลของงานต้องหน้าตาเป็น ใน CrewAI</td>
+<td>บันทึกของแต่ละ paper พร้อม paper_id ปี และข้อค้นพบ</td>
+</tr>
+<tr class="odd">
+<td>selector (group chat)</td>
+<td>ตัวเลือกคนพูดถัดไปใน AutoGen ใช้ model ตาม description ของแต่ละ agent</td>
+<td>ไม่มี description → นักเขียนพูดก่อน</td>
+</tr>
+<tr class="even">
+<td>handoff</td>
+<td>agent หนึ่งส่งต่อบทสนทนาให้อีกตัวรับไปทำ</td>
+<td>triage → Researcher</td>
+</tr>
+<tr class="odd">
+<td>guardrail · tripwire</td>
+<td>ตัวตรวจคำขอหน้าประตู · สัญญาณที่หยุดการรันทันทีเมื่อตรวจไม่ผ่าน</td>
+<td>“เขียนบทที่ 2 ของวิทยานิพนธ์ให้” ถูกหยุดโดยไม่เรียก tool</td>
+</tr>
+<tr class="even">
+<td>signature</td>
+<td>ใน DSPy บอกว่าขั้นนั้นรับอะไรเข้าและส่งอะไรออก แทน prompt ที่เขียนเอง</td>
+<td><code>question -&gt; in_scope</code></td>
+</tr>
+<tr class="odd">
+<td>optimizer (MIPROv2)</td>
+<td>ลอง prompt และตัวอย่างหลายแบบ วัดด้วย metric แล้วเก็บแบบที่ดีที่สุด</td>
+<td>439 การเรียก model ได้ผลที่แกว่ง 62.5–93.75</td>
+</tr>
+<tr class="even">
+<td>held-out set</td>
+<td>ชุดข้อมูลที่แยกไว้ ไม่ให้ optimizer เห็นตอนหา prompt ใช้วัดผลจริง</td>
+<td>16 ตัวอย่างใน Lab 3</td>
+</tr>
+<tr class="odd">
+<td>OpenAPI spec</td>
+<td>ไฟล์ที่เครื่องอ่านได้ บรรยาย endpoint, parameter และคำตอบของ API</td>
+<td><code>operationId: search_papers</code></td>
+</tr>
+<tr class="even">
+<td><code>$ref</code></td>
+<td>การอ้างถึงส่วนอื่นใน spec แทนการเขียนซ้ำ ต้องแทนที่ก่อนสร้าง tool</td>
+<td>parameter <code>paper_id</code> ใน path</td>
+</tr>
+<tr class="odd">
+<td>allow-list</td>
+<td>รายการ operation ที่อนุญาตให้กลายเป็น tool ที่เหลือไม่มีทางเรียกได้</td>
+<td>ลบรายงานไม่อยู่ในรายการ</td>
+</tr>
+<tr class="even">
+<td>task queue · worker</td>
+<td>คิวรับงานแล้วตอบทันที · ตัวที่หยิบงานจากคิวไปทำ</td>
+<td><code>POST</code> → 202 + <code>task_id</code></td>
+</tr>
+<tr class="odd">
+<td>multi-tenancy</td>
+<td>ระบบเดียวรองรับลูกค้าหลายรายโดยแยก state เพดาน และ log</td>
+<td>ห้องชุดในอาคารเดียวกัน</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</section>
+<section id="lab" class="level2">
+<h2 class="anchored" data-anchor-id="lab">Lab</h2>
+<div id="tbl-labs" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-labs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+ตารางที่&nbsp;92.7: Notebook ของ EP19 (ทุก lab มีขั้นตั้งค่าของตัวเอง)
+</figcaption>
+<div aria-describedby="tbl-labs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Lab</th>
+<th>📖 อ่านบนเว็บ</th>
+<th>✏️ Starter</th>
+<th>✅ เฉลย</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Lab 1 — เปลี่ยน OpenAPI spec เป็น tool ของ agent ด้วยมือ</td>
+<td><a href="../../ch25/ep19-agent-frameworks/ep19-lab1-openapi-tools.html">เฉลย + output</a></td>
+<td><a href="https://colab.research.google.com/github/VRU-AI-SWU/agentic-ai-students/blob/main/ep19-agent-frameworks/ep19-lab1-openapi-tools.student.ipynb">Colab</a></td>
+<td><a href="https://colab.research.google.com/github/VRU-AI-SWU/agentic-ai-students/blob/main/ep19-agent-frameworks/ep19-lab1-openapi-tools.ipynb">Colab</a></td>
+</tr>
+<tr class="even">
+<td>Lab 2 — research agent แบบทีม: CrewAI และ AutoGen</td>
+<td><a href="../../ch25/ep19-agent-frameworks/ep19-lab2-crewai-autogen.html">เฉลย + output</a></td>
+<td><a href="https://colab.research.google.com/github/VRU-AI-SWU/agentic-ai-students/blob/main/ep19-agent-frameworks/ep19-lab2-crewai-autogen.student.ipynb">Colab</a></td>
+<td><a href="https://colab.research.google.com/github/VRU-AI-SWU/agentic-ai-students/blob/main/ep19-agent-frameworks/ep19-lab2-crewai-autogen.ipynb">Colab</a></td>
+</tr>
+<tr class="odd">
+<td>Lab 3 — handoff และ optimizer: OpenAI Agents SDK และ DSPy</td>
+<td><a href="../../ch25/ep19-agent-frameworks/ep19-lab3-agents-sdk-dspy.html">เฉลย + output</a></td>
+<td><a href="https://colab.research.google.com/github/VRU-AI-SWU/agentic-ai-students/blob/main/ep19-agent-frameworks/ep19-lab3-agents-sdk-dspy.student.ipynb">Colab</a></td>
+<td><a href="https://colab.research.google.com/github/VRU-AI-SWU/agentic-ai-students/blob/main/ep19-agent-frameworks/ep19-lab3-agents-sdk-dspy.ipynb">Colab</a></td>
+</tr>
+<tr class="even">
+<td>Lab 4 — research agent ระดับ production ด้วย LangGraph + scoreboard รวม</td>
+<td><a href="../../ch25/ep19-agent-frameworks/ep19-lab4-langgraph-production.html">เฉลย + output</a></td>
+<td><a href="https://colab.research.google.com/github/VRU-AI-SWU/agentic-ai-students/blob/main/ep19-agent-frameworks/ep19-lab4-langgraph-production.student.ipynb">Colab</a></td>
+<td><a href="https://colab.research.google.com/github/VRU-AI-SWU/agentic-ai-students/blob/main/ep19-agent-frameworks/ep19-lab4-langgraph-production.ipynb">Colab</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>output ของ model ทุกอันในคลิปมาจากการรันจริง ส่วนห้องสมุด paper และ API ของมันเป็นของจำลองบนเครื่องเรา: paper แปดชิ้นที่ abstract ย่อมาจาก paper จริง เพราะ agent ไม่ได้ให้ผลเหมือนเดิมทุกรอบ ผลที่ผู้เรียนรันเองจะต่างไป โดยเฉพาะจำนวนครั้งที่เรียก model จำนวน token ตัวที่ selector ของ AutoGen ให้พูดก่อน และคะแนนของ optimizer ใน Lab 3 (ซึ่งเป็นประเด็นของส่วนนั้น) ทุก lab ปักรุ่นของ package เพื่อให้ได้ผลใกล้กับในคลิป แถวของ lab อื่นใน scoreboard ของ Lab 4 มาจากรอบที่บันทึกในคลิปเหล่านั้น</p>
+</section>
+<section id="คำถามทบทวน" class="level2">
+<h2 class="anchored" data-anchor-id="คำถามทบทวน">คำถามทบทวน</h2>
+<ol type="1">
+<li>ช่องว่างห้าด้านระหว่างต้นแบบกับระบบจริงคืออะไร research agent ที่เราสร้างมาตลอดซีรีส์ปิดช่องว่างด้านไหนไปแล้วบ้าง</li>
+<li>ทำไมตำราจึงบอกว่าทีมส่วนใหญ่ประเมินช่องว่างระหว่างขั้น Alpha กับ Beta ต่ำเกินไป</li>
+<li>ทำไมข้อจำกัดอย่างเพดาน tool call ต้องบังคับด้วยโค้ด ไม่ใช่เขียนไว้ใน prompt อย่างเดียว ใน Lab 1 ข้อจำกัดไหนไม่ขึ้นกับการเชื่อฟังของ model เลย</li>
+<li>ห้าขั้นที่แปลง OpenAPI spec เป็น tool คืออะไร และทำไมต้องแทนที่ <code>$ref</code> ก่อนสร้าง tool schema</li>
+<li>ใน Lab 2 CrewAI เรียก model มากกว่าสองเท่าของ agent ที่เขียนเอง ทั้งที่ได้ 5/5 เท่ากัน ต้นทุนส่วนเกินมาจากไหน</li>
+<li>AutoGen ที่ไม่มี description บันทึกรายงานก่อนอ่าน paper โดยไม่มีอะไร error เราจับความพังนี้ได้อย่างไร และถ้าให้คะแนนจากคำตอบของ model อย่างเดียวจะเกิดอะไรขึ้น</li>
+<li>handoff กับ guardrail ของ Agents SDK ต่างจาก selector ของ AutoGen อย่างไรในแง่ว่าใครตัดสินใจเส้นทาง</li>
+<li>ใน Lab 3 ทำไมเราจึงเรียกผลของ MIPROv2 ว่า “ไม่แน่นอน” และการเพิ่มหัวข้อของห้องสมุดบรรทัดเดียวสอนอะไรเกี่ยวกับสิ่งที่ optimizer ทำได้และทำไม่ได้</li>
+<li>ทางแยกของตำราใน Lab 4 สิ้นเปลืองตรงไหนเมื่อห้องสมุดไม่มีหัวข้อที่ถาม และทางไป <code>no_report</code> แก้อย่างไร</li>
+<li>ทำไม API ของ agent จึงควรตอบ 202 พร้อม <code>task_id</code> แทนที่จะรอจนเสร็จ และทำไม 404 แบบ <code>state is None</code> ของตำราไม่มีวันทำงาน</li>
+<li>scoreboard บอกว่าทุกแถวได้ 5/5 ถ้าคุณต้องเลือก framework ให้ทีมที่ต้องให้คนอนุมัติก่อน agent ส่งอีเมลออก คุณจะเลือกตัวไหน และจะวัดอะไรเพิ่มก่อนตัดสินใจ</li>
+</ol>
+</section>
+<section id="อานเพมเตม" class="level2">
+<h2 class="anchored" data-anchor-id="อานเพมเตม">อ่านเพิ่มเติม</h2>
+<ul>
+<li><strong>ตำรา:</strong> §25.1 Motivation · §25.2 Development Lifecycle · §25.3 Major Frameworks · §25.4 Open-Source Tooling · §25.7 Deployment Patterns · §25.8 Framework Comparison · §25.9 Production Research Agent <span class="citation" data-cites="roitman2026hitchhiker">(<a href="../../index.html#ref-roitman2026hitchhiker" role="doc-biblioref">Roitman 2026</a>)</span></li>
+<li><strong>เอกสารของแต่ละ framework:</strong> LangGraph · AutoGen AgentChat · CrewAI · OpenAI Agents SDK · DSPy · Semantic Kernel และ OpenAPI Specification</li>
+<li><strong>LangGraph ครั้งแรก:</strong> <a href="../../ch19/ep05-autonomous-agents/index.html">EP05</a> · <strong>ทีมของ agent ด้วย LangGraph:</strong> <a href="../../ch24/ep15-multi-agent-systems/index.html">EP15</a></li>
+<li><strong>retry, LoopGuard และงบ token:</strong> <a href="../../ch18/ep08-tools-state-errors/index.html">EP08</a></li>
+<li><strong>ความจำแบบ Mem0:</strong> <a href="../../ch17/ep12-agent-memory/index.html">EP12</a> · <strong>MCP:</strong> <a href="../../ch21/ep13-mcp/index.html">EP13</a> · <strong>A2A:</strong> <a href="../../ch23/ep16-a2a-protocol/index.html">EP16</a></li>
+<li><strong>eval harness และช่วงความเชื่อมั่น:</strong> <a href="../../ch20/ep17-agent-evaluation/index.html">EP17</a> · <strong>test และ trace:</strong> <a href="../../ch25/ep18-testing-observability/index.html">EP18</a></li>
+<li><strong>ตอนถัดไป:</strong> EP20 Agentic UI — นำ research agent ไปอยู่ต่อหน้าผู้ใช้จริง ด้วยคำตอบที่ไหลออกมาทีละคำ และคนที่อนุมัติก่อน agent ลงมือ</li>
+</ul>
+</section>
+<section id="เอกสารอางอง" class="level2">
+<h2 class="anchored" data-anchor-id="เอกสารอางอง">เอกสารอ้างอิง</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-roitman2026hitchhiker" class="csl-entry" role="listitem">
+Roitman, Haggai. 2026. <em>The Hitchhiker’s Guide to Agentic AI: From Foundations to Systems</em>. <a href="https://doi.org/10.48550/arXiv.2606.24937">https://doi.org/10.48550/arXiv.2606.24937</a>.
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<!-- Language switch: the Thai book is at the site root, the English book at /en/ with the same page paths. -->
+<style>
+  .lang-switch { display: inline-block; margin: .4rem 0 .2rem; padding: .15rem .6rem; border: 1px solid var(--bs-border-color, #dee2e6);
+                 border-radius: 999px; font-size: .85rem; text-decoration: none; }
+  .lang-switch:hover { background: var(--bs-tertiary-bg, #f1f3f5); }
+</style>
+<script>
+(function () {
+  var lib = document.querySelector('script[src*="site_libs/"], link[href*="site_libs/"]');
+  if (!lib) return;
+  var root = (lib.src || lib.href).split('site_libs/')[0];          // …/agentic-ai-students/  or  …/en/
+  var isEn = /\/en\/$/.test(root);
+  var page = location.href.split('#')[0].slice(root.length);        // ch19/19-1-workflow-patterns/index.html
+  var other = isEn ? root.replace(/en\/$/, '') + page : root + 'en/' + page;
+  var a = document.createElement('a');
+  a.className = 'lang-switch';
+  a.href = other;
+  a.lang = isEn ? 'th' : 'en';
+  a.textContent = isEn ? '🇹🇭 ภาษาไทย' : '🇬🇧 English';
+  var spot = document.querySelector('.sidebar-header') || document.querySelector('#title-block-header') || document.body;
+  spot.appendChild(a);
+  // A page that exists in one language only (e.g. the Thai coding demo) → link to the other book's home.
+  fetch(other, { method: 'HEAD' }).then(function (r) {
+    if (!r.ok) a.href = isEn ? root.replace(/en\/$/, '') : root + 'en/';
+  }).catch(function () {});
+})();
+</script>
+<script>
+// Lab walkthrough pages are hidden in the sidebar (home.css): mark their EP's entry as the current page instead.
+(function () {
+  var cur = document.querySelector('#quarto-sidebar a.sidebar-link.active');
+  if (!cur || !/-lab\d/.test(cur.getAttribute('href') || '')) return;
+  var dir = cur.href.replace(/[^/]*$/, '');
+  document.querySelectorAll('#quarto-sidebar a.sidebar-link').forEach(function (a) {
+    if (a.href === dir + 'index.html') a.classList.add('active');
+  });
+})();
+</script>
+<!-- Diagrams on phones (both books, every page). A left-to-right mermaid flow squeezed into a 375 px screen shrank its
+     text to 3.5–9.5 px (EP04's chain, EP05's DAG plan, 2026-11-22). Below 768 px:
+     1. before Quarto draws the diagrams (it reads each pre.mermaid-js on window load), turn LR / RL flows top-to-bottom,
+        so they fit the width and read by scrolling down like the page;
+     2. after drawing, any diagram whose text is still under 11 px keeps an 11 px size and scrolls sideways in its box. -->
+<style>
+  @media (max-width: 767.98px) {
+    .phone-diagram-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .phone-diagram-scroll > svg.mermaid-js { max-width: none !important; }
+  }
+</style>
+<script>
+(function () {
+  if (!window.matchMedia('(max-width: 767.98px)').matches) return;
+  document.querySelectorAll('pre.mermaid-js').forEach(function (pre) {
+    pre.textContent = pre.textContent
+      .replace(/^(\s*(?:flowchart|graph)\s+)(LR|RL)\b/m, '$1TD')
+      .replace(/^(\s*direction\s+)(LR|RL)\b/gm, '$1TB');
+  });
+  var MIN = 11;
+  function fit() {
+    document.querySelectorAll('svg.mermaid-js').forEach(function (svg) {
+      var vb = svg.viewBox && svg.viewBox.baseVal, w = svg.getBoundingClientRect().width;
+      var label = svg.querySelector('.nodeLabel');
+      if (!vb || !vb.width || !w || !label) return;
+      var size = parseFloat(getComputedStyle(label).fontSize) * w / vb.width;
+      if (size >= MIN) return;
+      svg.parentElement.classList.add('phone-diagram-scroll');
+      svg.style.width = Math.ceil(w * MIN / size) + 'px';
+    });
+  }
+  window.addEventListener('load', function () {
+    var n = 0, t = setInterval(function () {           // Quarto renders asynchronously after load
+      if (!document.querySelector('pre.mermaid-js') || ++n > 40) { clearInterval(t); fit(); }
+    }, 250);
+  });
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../../ch25/ep18-testing-observability/ep18-lab4-phoenix.html" class="pagination-link" aria-label="Lab 4 — Arize Phoenix: trace ชุดเดิมในเครื่องมือจริง และ evaluator ของ framework">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">Lab 4 — Arize Phoenix: trace ชุดเดิมในเครื่องมือจริง และ evaluator ของ framework</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../../ch25/ep19-agent-frameworks/ep19-lab1-openapi-tools.html" class="pagination-link" aria-label="Lab 1 — แปลง OpenAPI spec เป็น tool ของ agent ด้วยมือ">
+        <span class="nav-page-text"><span class="chapter-title">Lab 1 — แปลง OpenAPI spec เป็น tool ของ agent ด้วยมือ</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
